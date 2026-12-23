@@ -59,6 +59,7 @@
 .voice .talk{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;min-height:36px}
 .voice .talk.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .voice .vs{margin-left:auto;color:var(--mut)}
+.say{border:0;background:var(--blue-l);color:var(--blue);border-radius:999px;font-size:12px;padding:4px 10px;margin-top:6px;min-height:28px;display:inline-block}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 12px}
 .chips button{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:500;padding:8px 12px;border-radius:999px;min-height:36px}
 .chips button:hover{border-color:var(--blue);color:var(--blue-t)}
@@ -334,7 +335,7 @@
     });
   }
 
-  function clean(t) { var n = CASE.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return t.replace(new RegExp('^\\s*(\\*\\*)?(hasta|' + n + ')(\\*\\*)?\\s*:\\s*', 'i'), '').replace(/\*\*/g, '').trim(); }
+  function clean(t) { var n = CASE.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); var D = /(^|\n|\s)(\*\*)?doktor(\*\*)?\s*:/i; if (t.search(D) === 0) { var h = t.search(/\n\s*(\*\*)?(hasta|' + n + ')(\*\*)?\s*:/i); if (h > 0) t = t.slice(h + 1); } var k = t.search(D); if (k > 0) t = t.slice(0, k); return t.replace(new RegExp('^\\s*(\\*\\*)?(hasta|' + n + ')(\\*\\*)?\\s*:\\s*', 'i'), '').replace(/\*\*/g, '').trim(); }
 
   function ask(text) {
     if (busy || !text.trim()) return;
@@ -350,7 +351,16 @@
       mark(text);
       messages.push({ role: 'user', content: text });
       return answer(t);
-    }).then(function () { busy = false; sendBtn.disabled = false; afterReply(t.textContent); });
+    }).then(function () {
+      busy = false; sendBtn.disabled = false;
+      var said = t.textContent;
+      if (said && !/^\(/.test(said)) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'say'; b.textContent = '🔊 Dinle';
+        b.addEventListener('click', function () { unlockAudio(); speak(said); });
+        t.parentNode.appendChild(document.createElement('br')); t.parentNode.appendChild(b);
+      }
+      afterReply(said);
+    });
   }
 
   // Konu denetimi: model yalnızca tıp eğitimi (anamnez görüşmesi) kapsamındaki mesajlara yanıt verir.
@@ -444,22 +454,49 @@
   voiceSel.addEventListener('change', function () { localStorage.setItem('aisaha-voice', voiceSel.value); if (voiceSel.value === 'off') stopSpeak(); });
   if (!SR) { micBtn.style.display = 'none'; talkBtn.style.display = 'none'; vstat('Bu tarayıcı sesle soru almayı desteklemiyor (Chrome önerilir).'); }
 
+  // Telefon tarayıcıları dokunuşla başlamayan sesi engeller: ilk dokunuşta tek bir ses çaların kilidini açıp hep onu kullanırız.
+  var player = new Audio(), unlocked = false, utter = null;
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+  function unlockAudio() {
+    if (unlocked) return; unlocked = true;
+    try { player.src = SILENT; var p = player.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    if (window.speechSynthesis) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
+  }
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
+  document.addEventListener('keydown', unlockAudio, { once: true });
+
   function trVoice() {
     var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
     return vs.filter(function (v) { return /^tr/i.test(v.lang); })[0] || null;
   }
   function stopSpeak() {
     if (window.speechSynthesis) speechSynthesis.cancel();
-    if (audio) { audio.pause(); audio = null; }
+    try { player.pause(); } catch (e) {}
   }
   function speakDevice(text, done) {
-    if (!window.speechSynthesis) return done();
-    var u = new SpeechSynthesisUtterance(text), v = trVoice();
-    u.lang = 'tr-TR'; if (v) u.voice = v;
-    var female = /Kadın/.test(CASE.info), old = parseInt(CASE.info, 10) >= 60;
-    u.pitch = female ? 1.15 : 0.8; u.rate = old ? 0.92 : 1;
-    u.onend = u.onerror = function () { done(); };
-    speechSynthesis.speak(u);
+    if (!window.speechSynthesis) { vstat('Bu tarayıcıda ses okuma yok.'); return done(); }
+    var finished = false, started = false;
+    function end() { if (finished) return; finished = true; vstat(''); done(); }
+    function go() {
+      var v = trVoice();
+      if (!v && speechSynthesis.getVoices().length) vstat('Cihazda Türkçe ses bulunamadı: Ayarlar › Metin okuma çıkışı › Google › Türkçe sesi indir.');
+      utter = new SpeechSynthesisUtterance(text);   // referansı tut: Chrome aksi halde sesi yarıda kesebiliyor
+      utter.lang = 'tr-TR'; if (v) utter.voice = v;
+      var female = /Kadın/.test(CASE.info), old = parseInt(CASE.info, 10) >= 60;
+      utter.pitch = female ? 1.15 : 0.8; utter.rate = old ? 0.92 : 1; utter.volume = 1;
+      utter.onstart = function () { started = true; vstat('🔊 Hasta konuşuyor…'); };
+      utter.onend = end;
+      utter.onerror = function (e) { vstat('Ses çalınamadı (' + (e.error || 'hata') + '). Mesajdaki 🔊 Dinle tuşuna bas.'); end(); };
+      speechSynthesis.resume();
+      speechSynthesis.speak(utter);
+      // 4 sn içinde başlamazsa takılı kalmasın
+      setTimeout(function () { if (!started && !finished) { vstat('Ses başlamadı. Telefonun medya sesini aç ya da 🔊 Dinle tuşuna bas.'); speechSynthesis.cancel(); end(); } }, 4000 + text.length * 20);
+    }
+    // cancel() hemen ardından speak() Chrome'da sessiz kalabiliyor; sesler henüz yüklenmediyse de bekle
+    if (!speechSynthesis.getVoices().length) {
+      var once = false; speechSynthesis.onvoiceschanged = function () { if (!once) { once = true; go(); } };
+      setTimeout(function () { if (!once) { once = true; go(); } }, 700);
+    } else setTimeout(go, 150);
   }
   function speak(text, done) {
     done = done || function () {};
@@ -467,15 +504,20 @@
     if (mode === 'off' || !text) return done();
     stopSpeak();
     if (mode === 'chatterbox' && TTS) {
-      vstat('Ses hazırlanıyor…');
+      vstat('Ses hazırlanıyor (yaklaşık 30-40 sn)…');
       fetch(API + '/api/tts', { method: 'POST', headers: extraHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ text: text }) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
         .then(function (b) {
-          vstat(''); audio = new Audio(URL.createObjectURL(b));
-          audio.onended = audio.onerror = function () { audio = null; done(); };
-          return audio.play();
+          player.onended = function () { vstat(''); done(); };
+          player.onerror = function () { vstat('Ses çalınamadı.'); done(); };
+          player.src = URL.createObjectURL(b);
+          vstat('🔊 Hasta konuşuyor…');
+          return player.play();
         })
-        .catch(function () { vstat('Chatterbox yanıt vermedi, cihaz sesi kullanıldı.'); speakDevice(text, done); });
+        .catch(function (e) {
+          if (e && e.name === 'NotAllowedError') { vstat('Tarayıcı sesi engelledi: mesajdaki 🔊 Dinle tuşuna bas.'); done(); }
+          else { vstat('Chatterbox yanıt vermedi, cihaz sesi kullanılıyor.'); speakDevice(text, done); }
+        });
       return;
     }
     speakDevice(text, done);
@@ -520,10 +562,10 @@
   talkBtn.addEventListener('click', function () {
     if (talkMode) { stopVoice(); return; }
     if (voiceSel.value === 'off') voiceSel.value = 'device';
-    if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); // iOS/Android ses kilidini açar
+    unlockAudio();
     setTalk(true); listen();
   });
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
+  if (window.speechSynthesis) speechSynthesis.getVoices();
 
   $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(false)); reset(); });
 
