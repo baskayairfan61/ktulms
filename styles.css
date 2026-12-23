@@ -3,23 +3,34 @@
    Cam yalnızca .material sınıfında; kartlarda cam yok. Açık/koyu görünüm sistem ayarını izler. */
 :root{
   color-scheme:light;   /* yalnızca açık (beyaz) tema */
-  --bg:#F1F4F7;
-  --surface:#FFFFFF;
-  --surface-2:#F1F4F7;
-  --fill:rgba(118,118,128,.12);
-  --fill-2:rgba(118,118,128,.18);
-  --sep:rgba(60,60,67,.14);
-  --label:#0F1E2B;
-  --label-2:#4F6A80;
-  --label-3:rgba(60,60,67,.32);
-  --accent:#00426A;          /* KTÜ lacivert · beyaz yazı 10.6:1 */
-  --accent-text:#00426A;     /* beyaz üzerinde 10.6:1 */
+  /* KTÜ renk paleti, Apple HIG renk ilkelerine göre rollere ayrıldı: her renk tek bir anlam taşır.
+     Kontrastlar WCAG AA (metin ≥ 4,5:1) beyaz ve kendi açık zemini üzerinde ölçüldü. */
   --ktu-navy:#00426A;--ktu-red:#A12123;--ktu-teal:#1EAFC7;--ktu-night:#001727;
-  --accent-soft:#E2ECF3;
-  --red:#A12123;--red-soft:#F7E7E7;
-  --green:#1F7A38;--green-soft:#E3F4E8;
-  --orange:#C2410C;--orange-soft:#FDEDE3;
-  --purple:#0A6F80;--purple-soft:#DFF3F6;   /* KTÜ turkuaz (metin tonu 5.8:1) */
+  /* Zemin: gruplanmış arka plan (KTÜ lacivertine çalan açık gri) + beyaz kartlar */
+  --bg:#F2F5F8;
+  --surface:#FFFFFF;
+  --surface-2:#F2F5F8;
+  --fill:rgba(0,66,106,.07);
+  --fill-2:rgba(0,66,106,.12);
+  --sep:rgba(0,40,70,.12);
+  /* Metin: KTÜ gece mavisinden türetilmiş birincil/ikincil etiket */
+  --label:#0B1F2E;           /* 15,4:1 */
+  --label-2:#4A6478;         /* beyazda 6,2:1 · zeminde 5,7:1 */
+  --label-3:rgba(0,40,70,.3);/* yalnızca süs: ok, tutamak */
+  /* Etkileşim (tint): yalnızca dokunulabilen öğeler, seçili sekme, ilerleme */
+  --accent:#00426A;          /* KTÜ lacivert · beyaz yazı 10,6:1 */
+  --accent-text:#00426A;
+  --accent-soft:#E3EDF4;     /* üzerinde lacivert 8,9:1 */
+  /* "Şu an / güncel" göstergesi: KTÜ turkuaz (süs tonu metinde kullanılmaz) */
+  --teal:#08707F;--teal-soft:#E0F4F7;   /* metin tonu 5,1:1 */
+  /* Durum renkleri: kırmızı = sınav/acil (KTÜ bordo), turuncu = uyarı, yeşil = tamam */
+  --red:#A12123;--red-soft:#F8E8E8;     /* 6,4:1 */
+  --green:#1B7136;--green-soft:#E4F3E8; /* 5,3:1 */
+  --orange:#9A4A0B;--orange-soft:#FCEFE2;/* 5,5:1 */
+  /* Kurul kimlik renkleri: hepsi KTÜ mavi ailesinden, durum renkleriyle çakışmaz */
+  --ocean:#1D6A96;--ocean-soft:#E2EFF7; /* 5,0:1 */
+  --slate:#46677F;--slate-soft:#E8EEF2; /* 5,1:1 */
+  --purple:var(--teal);--purple-soft:var(--teal-soft);
   --mat:rgba(255,255,255,.72);
   --mat-edge:rgba(255,255,255,.7);
   --mat-shadow:0 10px 36px rgba(0,40,70,.12);
@@ -30,10 +41,10 @@
   --blue:var(--accent);--blue-t:var(--accent-text);--blue-l:var(--accent-soft);
   --ink:var(--label);--mut:var(--label-2);--line:var(--sep);
   --or:var(--orange);--or-t:var(--orange);--or-l:var(--orange-soft);
-  --te-t:var(--green);--te-l:var(--green-soft);--li-l:var(--purple-soft);
+  --te-t:var(--green);--te-l:var(--green-soft);--li-l:var(--teal-soft);
 }
 @media (prefers-contrast:more){
-  :root{--label-2:#3A3F4B;--sep:rgba(60,60,67,.4)}
+  :root{--label-2:#2E4456;--label-3:rgba(0,40,70,.55);--sep:rgba(0,40,70,.35);--teal:#05505C;--ocean:#124D70;--slate:#33505F}
 }
 
 *{box-sizing:border-box}
@@ -66,7 +77,7 @@ h1,h2,h3,p{margin:0}
 .tag-blue{background:var(--accent-soft);color:var(--accent-text)}
 .tag-orange{background:var(--orange-soft);color:var(--orange)}
 .tag-green{background:var(--green-soft);color:var(--green)}
-.tag-purple{background:var(--purple-soft);color:var(--purple)}
+.tag-purple,.tag-teal{background:var(--teal-soft);color:var(--teal)}
 
 /* ---- Butonlar: bir görünümde en fazla bir-iki dolu (prominent) buton ---- */
 .btn-blue,.btn-line,.btn-dark,.btn-white,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;min-height:50px;padding:0 22px;font-size:1.0625rem;font-weight:600;transition:transform .12s,opacity .12s}
@@ -105,7 +116,7 @@ h1,h2,h3,p{margin:0}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;color:var(--label);padding:0;border:0;background:var(--fill)}
 .dot{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--surface)}
 .profile{border:0;border-radius:999px;display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;background:var(--fill);color:var(--label);text-align:left;min-height:44px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;font-size:.9375rem;font-weight:700;color:var(--orange)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:.9375rem;font-weight:700;color:var(--accent-text)}
 .profile b{display:block;font-size:.9375rem;font-weight:600}
 .profile-text span{display:block;font-size:.8125rem;color:var(--label-2)}
 
@@ -131,8 +142,8 @@ h1,h2,h3,p{margin:0}
 .btn-ghost{background:rgba(0,23,39,.42);color:#fff}
 .monitor{flex:1 1 260px;max-width:360px;border-radius:22px;padding:16px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
 .monitor-head{display:flex;align-items:center;justify-content:space-between;font-size:.9375rem;font-weight:600}
-.live{background:#fff;color:#B42318}
-.live i{width:7px;height:7px;border-radius:50%;background:#FF3B30;animation:blink 1.4s infinite}
+.live{background:#fff;color:var(--ktu-navy)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ktu-teal);animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
 .ecg path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 3s linear infinite}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -253,7 +264,10 @@ h1,h2,h3,p{margin:0}
 .done-mark[disabled]{cursor:default}
 .c-accent{background:var(--accent-soft);color:var(--accent-text)}
 .c-green{background:var(--green-soft);color:var(--green)}
-.c-purple{background:var(--purple-soft);color:var(--purple)}
+.c-purple,.c-teal{background:var(--teal-soft);color:var(--teal)}
+.c-navy{background:var(--accent-soft);color:var(--accent-text)}
+.c-ocean{background:var(--ocean-soft);color:var(--ocean)}
+.c-slate{background:var(--slate-soft);color:var(--slate)}
 .c-orange{background:var(--orange-soft);color:var(--orange)}
 .c-red{background:var(--red-soft);color:var(--red)}
 
@@ -309,7 +323,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.36)}
 .toggle-row span{flex:1}
 .switch{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:999px;background:var(--fill-2);position:relative;flex:none;cursor:pointer;transition:background .2s}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
-.switch:checked{background:#248A3D}
+.switch:checked{background:var(--green)}
 .switch:checked::after{transform:translateX(20px)}
 .btn-red{background:var(--red-soft);color:var(--red);border:0;border-radius:999px;min-height:44px;padding:0 18px;font-size:.9375rem;font-weight:600}
 
@@ -350,7 +364,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.36)}
 .badge.locked .medal{background:var(--fill-2);color:var(--label-2)}
 .badge b{font-size:.9375rem}
 .badge span{font-size:.8125rem;color:var(--label-2);line-height:1.35}
-.avatar-lg{width:72px;height:72px;border-radius:50%;background:var(--orange-soft);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:1.625rem;font-weight:700;flex:none}
+.avatar-lg{width:72px;height:72px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:1.625rem;font-weight:700;flex:none}
 
 /* Forum gönderileri */
 .post{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;background:var(--surface-2)}
@@ -368,7 +382,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.36)}
 .lvl-ont{background:var(--orange-soft);color:var(--orange-text,var(--orange))}
 .lvl-t{background:var(--accent-soft);color:var(--accent-text)}
 .lvl-tt{background:var(--green-soft);color:var(--green)}
-.lvl-i{background:var(--purple-soft);color:var(--purple)}
+.lvl-i{background:var(--teal-soft);color:var(--teal)}
 .lvl-k{background:var(--fill);color:var(--label)}
 .lvl-legend{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:start;font-size:.9375rem}
 .lvl-legend dt{margin:0}.lvl-legend dd{margin:0;color:var(--label-2)}
@@ -390,4 +404,5 @@ a.insight.ann:hover b{color:var(--accent-text)}
 .goal-list li::marker{color:var(--accent-text);font-weight:600}
 /* KTÜ logosu (kenar çubuğu) */
 .brand-logo{width:40px;height:40px;flex:none;object-fit:contain}
-.brand-name{color:var(--ktu-navy)}
+.brand-name{color:var(--ktu-navy)}   /* KTÜ yazı logosu (marka kilidi) */
+.badge-count{background:var(--accent);color:#fff;min-width:24px;justify-content:center}   /* okunmamış sayacı: tint rengi */

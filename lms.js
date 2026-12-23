@@ -33,7 +33,7 @@
   ];
 
   var COURSES = [
-    { id: 'k1', no: 1, code: '1.01', title: 'Tıbba Giriş, Hücrenin Temel Yapısı ve Bileşenleri', short: 'D1-K1', term: 'Dönem 1 · 1. Ders Kurulu (1.01)', kind: 'kurul', state: 'done', color: 'accent', icon: 'cell',
+    { id: 'k1', no: 1, code: '1.01', title: 'Tıbba Giriş, Hücrenin Temel Yapısı ve Bileşenleri', short: 'D1-K1', term: 'Dönem 1 · 1. Ders Kurulu (1.01)', kind: 'kurul', state: 'done', color: 'navy', icon: 'cell',
       start: at('2026-09-09', 8, 0), exam: at('2026-11-06', 10, 0), weeks: 8,
       coordinator: 'Prof. Dr. Birgül Kural (Kurul başkanı)', teacher: 'Prof. Dr. Birgül Kural',
       vice: 'Dr. Öğr. Üyesi Bayram Toraman, Dr. Öğr. Üyesi Ali Faruk Özyaşar',
@@ -62,7 +62,7 @@
           { id: 'k1-q1', type: 'quiz', title: 'Kısa sınav: Hücre ve biyomoleküller', mins: 8, quiz: 'q-hucre' }
         ] }
       ] },
-    { id: 'k2', no: 2, code: '1.02', title: 'Hücre Metabolizması ve Genetik', short: 'D1-K2', term: 'Dönem 1 · 2. Ders Kurulu (1.02)', kind: 'kurul', state: 'now', color: 'purple', icon: 'dna',
+    { id: 'k2', no: 2, code: '1.02', title: 'Hücre Metabolizması ve Genetik', short: 'D1-K2', term: 'Dönem 1 · 2. Ders Kurulu (1.02)', kind: 'kurul', state: 'now', color: 'teal', icon: 'dna',
       start: at('2026-11-09', 8, 0), exam: at('2027-01-15', 10, 0), examEnd: '11:50', examWhere: 'Salonlar daha sonra açıklanacak', weeks: 10,
       coordinator: 'Prof. Dr. Ersan Kalay (Kurul başkanı)', teacher: 'Prof. Dr. Ersan Kalay', vice: 'Prof. Dr. Ahmet Alver',
       disciplines: [['Biyoistatistik ve Tıp Bilişimi', 34, 33, 0], ['Tıbbi Biyokimya', 46, 17, 0], ['Tıbbi Biyoloji', 50, 10, 1], ['Genel (tanıtım, bağımsız çalışma, sınav)', 8, 5, 21], ['Tıp Eğitimi', 2, 22, 0], ['Histoloji ve Embriyoloji', 16, 4, 0], ['Biyofizik', 18, 0, 0], ['Halk Sağlığı', 5, 0, 0], ['Acil Tıp', 3, 0, 0], ['İç Hastalıkları', 1, 0, 0], ['Tıbbi Patoloji', 1, 0, 0]],
@@ -121,7 +121,7 @@
           { id: 'k2-q3', type: 'quiz', title: 'Kısa sınav: Genetik ve biyoistatistik', mins: 8, quiz: 'q-genetik', due: at('2027-01-13') }
         ] }
       ] },
-    { id: 'k3', no: 3, code: '1.03', title: 'Doku ve Kas-İskelet Sistemi', short: 'D1-K3', term: 'Dönem 1 · 3. Ders Kurulu (1.03)', kind: 'kurul', state: 'next', color: 'orange', icon: 'bone',
+    { id: 'k3', no: 3, code: '1.03', title: 'Doku ve Kas-İskelet Sistemi', short: 'D1-K3', term: 'Dönem 1 · 3. Ders Kurulu (1.03)', kind: 'kurul', state: 'next', color: 'ocean', icon: 'bone',
       start: at('2027-02-15', 8, 0), exam: at('2027-04-16', 13, 30), weeks: 8,
       coordinator: 'Prof. Dr. Engin Yenilmez (Kurul başkanı)', teacher: 'Prof. Dr. Engin Yenilmez', vice: 'Doç. Dr. Mukadder Okuyan',
       disciplines: [['Anatomi', 48, 61, 0], ['Histoloji ve Embriyoloji', 37, 25, 0], ['Fizyoloji', 39, 11, 0], ['Genel (tanıtım, bağımsız çalışma, sınav)', 3, 4, 27], ['Biyofizik', 12, 0, 0], ['Tıp Eğitimi', 0, 7, 0], ['Tıbbi Biyokimya', 6, 0, 0], ['Halk Sağlığı', 4, 0, 0], ['Biyoistatistik ve Tıp Bilişimi', 2, 0, 0], ['Aile Hekimliği', 2, 0, 0], ['Nöroloji', 2, 0, 0], ['Ortopedi ve Travmatoloji', 2, 0, 0], ['Fiziksel Tıp ve Rehabilitasyon', 0, 1, 0], ['Radyoloji', 1, 0, 0], ['Dekanlık', 1, 0, 0]],
@@ -138,7 +138,7 @@
           { id: 'k3-q1', type: 'quiz', title: 'Kısa sınav: Doku ve kas-iskelet', mins: 6, quiz: 'q-doku', due: at('2027-02-26') }
         ] }
       ] },
-    { id: 'k4', no: 4, code: '1.04', title: 'Merkezi Sinir Sistemi (Nörolojik Bilimler)', short: 'D1-K4', term: 'Dönem 1 · 4. Ders Kurulu (1.04)', kind: 'kurul', state: 'next', color: 'red', icon: 'brain',
+    { id: 'k4', no: 4, code: '1.04', title: 'Merkezi Sinir Sistemi (Nörolojik Bilimler)', short: 'D1-K4', term: 'Dönem 1 · 4. Ders Kurulu (1.04)', kind: 'kurul', state: 'next', color: 'slate', icon: 'brain',
       start: at('2027-04-19', 8, 0), exam: at('2027-06-25', 10, 0), weeks: 9,
       coordinator: 'Doç. Dr. Ömer Faruk Kalkan (Kurul başkanı)', teacher: 'Doç. Dr. Ömer Faruk Kalkan', vice: 'Öğr. Gör. Dr. Ali Yavuz Uzun, Dr. Öğr. Üyesi Aykut Karahan',
       disciplines: [['Genel (tanıtım, bağımsız çalışma, sınav)', 8, 20, 54], ['Anatomi', 42, 34, 0], ['Fizyoloji', 32, 10, 0], ['Ruh Sağlığı ve Hastalıkları', 28, 0, 0], ['Histoloji ve Embriyoloji', 9, 9, 0], ['Biyofizik', 10, 0, 0], ['Tıp Eğitimi', 1, 5, 0], ['Nöroloji', 3, 0, 0], ['Tıp Tarihi ve Etik', 2, 0, 0], ['Çocuk ve Ergen Ruh Sağlığı', 2, 0, 0], ['Göz Hastalıkları', 2, 0, 0], ['Aile Hekimliği', 1, 0, 0], ['Kulak Burun Boğaz', 1, 0, 0]],
@@ -156,7 +156,7 @@
           { id: 'k4-q1', type: 'quiz', title: 'Kısa sınav: Sinir sistemi', mins: 6, quiz: 'q-mss' }
         ] }
       ] },
-    { id: 'ib', title: 'İletişim Becerileri Dikey Koridoru', short: 'İB', term: 'Dönem 1 · Yıl boyu süren program', kind: 'boylamsal', state: 'now', color: 'green', icon: 'steth',
+    { id: 'ib', title: 'İletişim Becerileri Dikey Koridoru', short: 'İB', term: 'Dönem 1 · Yıl boyu süren program', kind: 'boylamsal', state: 'now', color: 'teal', icon: 'steth',
       coordinator: 'Program tanıtımı: Prof. Dr. Mukaddes Kalyoncu', teacher: 'Prof. Dr. Mukaddes Kalyoncu',
       disciplines: [], att: null,
       summary: 'Hekim–hasta iletişimi ve görüşmenin temelleri. A-01…A-04 oturumları kurullara yayılmıştır; sanal hasta görüşmeleri bu programın pratiğidir.',
@@ -175,7 +175,7 @@
           { id: 'ib-c2', type: 'vaka', title: 'Sanal hasta: Rastgele hasta ile görüşme 2', mins: 20, vaka: '' }
         ] }
       ] },
-    { id: 'hb', title: 'Temel Hekimlik Becerileri', short: 'HB', term: 'Dönem 1 · Kurullara yayılan beceri uygulamaları', kind: 'boylamsal', state: 'now', color: 'accent', icon: 'task',
+    { id: 'hb', title: 'Temel Hekimlik Becerileri', short: 'HB', term: 'Dönem 1 · Kurullara yayılan beceri uygulamaları', kind: 'boylamsal', state: 'now', color: 'ocean', icon: 'task',
       coordinator: 'Hekimlik Becerileri Uygulama Laboratuvarı (B1)', teacher: 'Beceri laboratuvarı eğitmenleri',
       disciplines: [], att: null,
       summary: 'El yıkama, genel durum ve bilinç değerlendirme, steril eldiven, temel yaşam desteği, koma pozisyonu ve ilk yardım becerileri. Uygulamalar beceri karnesine işlenir.',
@@ -520,7 +520,7 @@
     var s = load(), unread = notifications(s).filter(function (n) { return n.unread; }).length;
     var side = '<nav class="side material" aria-label="Ana menü"><div class="brand"><img class="brand-logo" src="ktu-logo.png" width="40" height="40" alt=""><div><div class="brand-name">KTÜ TIP LMS</div><div class="brand-sub">Tıp Fakültesi</div></div></div>' +
       NAV.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="nav' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1]) + '<span class="grow">' + n[2] + '</span></a>'; }).join('') +
-      '<div class="divider"></div><button type="button" class="nav nav-btn" data-open-notif>' + icon('bell') + '<span class="grow">Bildirimler</span>' + (unread ? '<span class="pill tag-orange">' + unread + '</span>' : '') + '</button></nav>';
+      '<div class="divider"></div><button type="button" class="nav nav-btn" data-open-notif>' + icon('bell') + '<span class="grow">Bildirimler</span>' + (unread ? '<span class="pill badge-count">' + unread + '</span>' : '') + '</button></nav>';
     var tabs = '<nav class="tabbar material" aria-label="Sekmeler">' + TABS.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="tab' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1], 24) + n[2] + '</a>'; }).join('') + '</nav>';
     var host = document.createElement('div'); host.innerHTML = side + tabs + '<div class="toast material" id="toast" role="status" aria-live="polite"></div>';
     while (host.firstChild) document.body.appendChild(host.firstChild);
