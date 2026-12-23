@@ -89,14 +89,10 @@
 
   <div class="cols">
     <aside class="patient glass" aria-label="Hasta bilgileri">
-      <div class="pt-top"><div class="pt-av" aria-hidden="true">HD</div><div><b>Hasan Demir</b><span>58 yaş · Erkek · Acil servis</span></div></div>
-      <div class="note"><strong>Triyaj notu:</strong> Göğüs ağrısı şikâyetiyle başvurdu. Terli ve huzursuz görünüyor.</div>
-      <div class="kv">
-        <div><small>Nabız</small><b>104 /dk</b></div>
-        <div><small>Tansiyon</small><b>150/95</b></div>
-        <div><small>SpO₂</small><b>%94</b></div>
-        <div><small>Ateş</small><b>36,8 °C</b></div>
-      </div>
+      <div class="pt-top"><div class="pt-av" id="pt-av" aria-hidden="true">HD</div><div><b id="pt-name">Hasan Demir</b><span id="pt-info">58 yaş · Erkek · Acil servis</span></div></div>
+      <div class="note"><strong>Triyaj notu:</strong> <span id="pt-triage">Göğüs ağrısı şikâyetiyle başvurdu.</span></div>
+      <div class="kv" id="pt-vitals"></div>
+      <button class="btn-line" id="new-case" type="button">Yeni hasta getir ↻</button>
       <div class="note" style="background:var(--or-l)"><strong>Görevin:</strong> Hastadan ayrıntılı bir anamnez al. Soruları kendin yaz; hasta yalnızca sorduğun şeyi yanıtlar. Bitirince “Anamnezi bitir”e bas, geri bildirim al.</div>
       <p class="disc">Hasta yanıtlarını Google’ın açık tıbbi modeli MedGemma üretir; model senin bilgisayarında (Ollama) çalışır. Eğitim amaçlıdır, klinik karar için kullanılamaz.</p>
     </aside>
@@ -156,6 +152,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="cases.js"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -166,50 +163,52 @@
   // ngrok ücretsiz tünelinde uyarı sayfasını atlamak için gereken başlık
   function extraHeaders(h) { if (/ngrok/.test(API)) h['ngrok-skip-browser-warning'] = '1'; return h; }
 
-  var PATIENT = [
-    'Sen acil serviste yatan bir HASTASIN. Karşındaki kişi doktorun. Rolünden asla çıkma.',
-    'EN ÖNEMLİ KURAL: Her yanıtın EN FAZLA 1-2 kısa cümle olsun. Yalnızca sorulan şeyi söyle. Sorulmayan bilgiyi ASLA verme; doktor ayrıntıyı ayrıca sorar.',
-    'Sade, günlük Türkçe konuş. Tıbbi terim kullanma. Tanı koyma.',
-    '',
-    'SENİN BİLGİLERİN (birinci ağızdan, yalnızca sorulana göre kullan):',
-    '- Adım Hasan Demir. 58 yaşındayım. Taksi şoförüyüm. Evliyim, 2 çocuğum var.',
-    '- Neden geldim: Göğsümde ağrı var.',
-    '- Ne zaman başladı: Yaklaşık 2 saat önce, taksi kullanırken birden başladı.',
-    '- Nerede: Göğsümün tam ortasında. Eliyle göğsünü gösterir.',
-    '- Yayılıyor mu: Sol koluma ve çeneme doğru vuruyor.',
-    '- Nasıl bir ağrı: Göğsüme fil oturmuş gibi, sıkıştıran, bastıran bir ağrı.',
-    '- Şiddeti: 10 üzerinden 8.',
-    '- Süreklilik: Hiç geçmedi, sürekli.',
-    '- Ne artırıyor / azaltıyor: Dinlenince geçmedi. Hareketle ya da nefes almakla değişmiyor.',
-    '- Eşlik eden: Soğuk soğuk terledim, midem bulandı ama kusmadım, nefesim biraz daralıyor.',
-    '- Olmayanlar: Bayılmadım, çarpıntım yok, ateşim yok, öksürüğüm yok.',
-    '- Daha önce: Son 1 aydır merdiven çıkarken göğsümde hafif sıkışma oluyordu, durunca 5 dakikada geçiyordu. Bu kadar şiddetlisi ilk kez.',
-    '- Hastalıklarım: Yüksek tansiyonum var, 8 yıldır biliyorum. Şekerimi hiç ölçtürmedim. Kolesterolümü hiç ölçtürmedim.',
-    '- Ameliyat / hastaneye yatış: Hiç olmadı.',
-    '- İlaçlarım: Tansiyon için amlodipin 5 veriliyor ama düzenli içmiyorum, başım ağrıyınca içiyorum. Başka ilaç yok.',
-    '- Alerji: Penisiline alerjim var; gençken iğneden sonra vücudumu kızarıklık bastı.',
-    '- Ailem: Babam 60 yaşında kalp krizinden öldü. Annem 80 yaşında, şeker hastası. Ağabeyimin kalbine stent takıldı.',
-    '- SİGARA: 30 YILDIR, günde 1 paket içiyorum.',
-    '- Alkol: Kullanmıyorum.',
-    '- Yaşam: Bütün gün oturuyorum, spor yapmıyorum, kiloluyum.',
-    '- Listede olmayan bir şey sorulursa hikâyeyle çelişmeyen kısa, makul bir yanıt ver.',
-    '- Muayene ya da tetkik istenirse: "Siz bilirsiniz doktor, ne gerekiyorsa yapın."',
-    '- Ara sıra korktuğunu belli edebilirsin, örneğin "Kalp krizi mi geçiriyorum doktor?"',
-    '',
-    'ÖRNEK (yanıtların bu kadar kısa olmalı):',
-    'Doktor: Şikâyetiniz nedir? / Hasta: Göğsümde çok kötü bir ağrı var doktor.',
-    'Doktor: Ne zaman başladı? / Hasta: İki saat kadar oldu, taksideyken başladı.',
-    'Doktor: Sigara içiyor musunuz? / Hasta: Evet, 30 yıldır günde bir paket içiyorum.',
-    '',
-    'Asla yapay zekâ olduğunu söyleme. Yanıtın başına "Hasta:" yazma.'
-  ].join('\n');
+  // Vaka seçimi: ?vaka=id varsa o, yoksa bir öncekinden farklı rastgele bir vaka
+  var CASES = window.AISAHA_CASES || [];
+  var CASE;
+  function pickCase(excludeId) {
+    var want = new URLSearchParams(location.search).get('vaka');
+    var byId = CASES.filter(function (c) { return c.id === want; })[0];
+    if (byId && !excludeId) return byId;
+    var last = excludeId || localStorage.getItem('aisaha-last-case');
+    var pool = CASES.filter(function (c) { return c.id !== last; });
+    return (pool.length ? pool : CASES)[Math.floor(Math.random() * (pool.length || CASES.length))];
+  }
+  function buildPrompt(c) {
+    return [
+      'Sen acil serviste yatan bir HASTASIN. Karşındaki kişi doktorun. Rolünden asla çıkma.',
+      'EN ÖNEMLİ KURAL: Her yanıtın EN FAZLA 1-2 kısa cümle olsun. Yalnızca sorulan şeyi söyle. Sorulmayan bilgiyi ASLA verme; doktor ayrıntıyı ayrıca sorar.',
+      'Sade, günlük Türkçe konuş. Tıbbi terim kullanma. Tanı koyma.',
+      '',
+      'SENİN BİLGİLERİN (birinci ağızdan, yalnızca sorulana göre kullan):'
+    ].concat(c.facts.map(function (f) { return '- ' + f; })).concat([
+      '- Listede olmayan bir şey sorulursa hikâyeyle çelişmeyen kısa, makul bir yanıt ver.',
+      '- Muayene ya da tetkik istenirse: "Siz bilirsiniz doktor, ne gerekiyorsa yapın."',
+      '- Ara sıra endişeni belli edebilirsin, örneğin "' + c.worry + '"',
+      '',
+      'ÖRNEK (yanıtların bu kadar kısa olmalı):'
+    ]).concat(c.examples.map(function (e) { return 'Doktor: ' + e[0] + ' / Hasta: ' + e[1]; })).concat([
+      '',
+      'Asla yapay zekâ olduğunu söyleme. Yanıtın başına "Hasta:" ya da adını yazma.'
+    ]).join('\n');
+  }
+  function showCase(c) {
+    CASE = c; localStorage.setItem('aisaha-last-case', c.id);
+    document.getElementById('pt-av').textContent = c.initials;
+    document.getElementById('pt-name').textContent = c.name;
+    document.getElementById('pt-info').textContent = c.info;
+    document.getElementById('pt-triage').textContent = c.triage;
+    document.getElementById('pt-vitals').innerHTML = c.vitals.map(function (v) {
+      return '<div><small>' + v[0] + '</small><b>' + v[1] + '</b></div>';
+    }).join('');
+  }
 
   var ITEMS = [
     ['kimlik', 'Kimlik bilgileri (ad, yaş, meslek)', /(ad[ıi]n[ıi]z|isminiz|ka[çc] ya[şs]|ya[şs][ıi]n[ıi]z|mesle[gğ]|ne i[şs])/],
     ['sikayet', 'Başvuru şikâyeti', /([şs]ikay|[şs]ikâyet|neyiniz|ne oldu|neden geldiniz|sorun|getiren|rahats[ıi]z)/],
     ['baslangic', 'Başlangıç ve süre', /(ne zaman|ba[şs]lad|ka[çc] saat|ne kadar s[uü]re|s[uü]redir|ne yap[ıi]yordunuz)/],
     ['yer', 'Yer ve yayılım', /(nere|yay[ıi]l|vuruyor|kol|[çc]ene|s[ıi]rt|omuz|g[oö]steri)/],
-    ['karakter', 'Ağrının niteliği', /(nas[ıi]l bir|ne t[uü]r|baskı|bask[ıi]|yanma|batma|s[ıi]k[ıi][şs]|tarif|benzet)/],
+    ['karakter', 'Yakınmanın niteliği', /(nas[ıi]l bir|ne t[uü]r|baskı|bask[ıi]|yanma|batma|s[ıi]k[ıi][şs]|tarif|benzet)/],
     ['siddet', 'Şiddet', /([şs]iddet|10 [uü]zerinden|puan|ne kadar a[gğ]r)/],
     ['eslik', 'Eşlik eden belirtiler', /(terle|bulant|kus|nefes|[çc]arp[ıi]nt[ıi]|bay[ıi]l|ate[şs]|[oö]ks[uü]r|e[şs]lik|ba[şs]ka (bir )?(şik|şey|belirti))/],
     ['etken', 'Artıran / azaltan etkenler', /(art[ıi]r|azal|hafifl|hareket|dinlen|efor|merdiven|ge[çc]iyor mu|de[gğ]i[şs]iyor)/],
@@ -248,10 +247,10 @@
   }
 
   function reset() {
-    messages = [{ role: 'system', content: PATIENT }];
+    messages = [{ role: 'system', content: buildPrompt(CASE) }];
     asked = {}; qCount = 0; startAt = null; clearInterval(timerId);
     $('timer').textContent = '00:00'; $('q-count').textContent = '0 soru';
-    log.innerHTML = '<div class="msg sys">Hasta sedyede oturuyor, elini göğsüne bastırıyor. Görüşmeyi başlatmak için bir soru yaz.</div>';
+    log.innerHTML = ''; add('sys', '', CASE.scene + ' Görüşmeyi başlatmak için bir soru yaz.');
     document.querySelectorAll('.check li').forEach(function (li) { li.classList.remove('done'); });
     updateCov(); $('feedback').classList.remove('show'); $('chips').style.display = '';
   }
@@ -308,7 +307,7 @@
     });
   }
 
-  function clean(t) { return t.replace(/^\s*(\*\*)?(hasta|hasan demir)(\*\*)?\s*:\s*/i, '').replace(/\*\*/g, '').trim(); }
+  function clean(t) { var n = CASE.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return t.replace(new RegExp('^\\s*(\\*\\*)?(hasta|' + n + ')(\\*\\*)?\\s*:\\s*', 'i'), '').replace(/\*\*/g, '').trim(); }
 
   function ask(text) {
     if (busy || !text.trim()) return;
@@ -319,7 +318,7 @@
     qCount++; $('q-count').textContent = qCount + ' soru';
     mark(text);
     messages.push({ role: 'user', content: text });
-    var t = add('pt', 'Hasan Demir', '');
+    var t = add('pt', CASE.name, '');
     t.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
     stream(messages, function (full) { t.textContent = clean(full); log.scrollTop = log.scrollHeight; })
       .then(function (full) { var c = clean(full); t.textContent = c || '…'; messages.push({ role: 'assistant', content: c }); })
@@ -340,8 +339,8 @@
     if (!MODEL) { box.textContent = 'Model bağlı olmadığı için AI değerlendirmesi yapılamadı.'; return; }
     busy = true; box.textContent = 'MedGemma görüşmeni değerlendiriyor…';
     $('feedback').scrollIntoView({ behavior: 'smooth' });
-    var prompt = 'Sen deneyimli bir acil tıp eğitmenisin. Aşağıda bir tıp öğrencisinin göğüs ağrısıyla başvuran 58 yaşında erkek hastadan aldığı anamnezin dökümü var.\n\n' + transcript +
-      '\n\nÖğrenciye Türkçe, yapıcı ve kısa bir geri bildirim yaz. Şu başlıkları kullan:\n1. İyi yaptıkların (2-3 madde)\n2. Eksik kalan önemli sorular (özellikle koroner risk faktörleri, ağrının özellikleri ve kırmızı bayraklar)\n3. Bu anamneze göre öncelikli ayırıcı tanılar (3 madde)\n4. Bir sonraki adım önerisi (1-2 cümle)\nMarkdown kalın yazı kullanma.';
+    var prompt = 'Sen deneyimli bir acil tıp eğitmenisin. Aşağıda bir tıp öğrencisinin ' + CASE.profile + 'dan aldığı anamnezin dökümü var.\n\n' + transcript +
+      '\n\nÖğrenciye Türkçe, yapıcı ve kısa bir geri bildirim yaz. Şu başlıkları kullan:\n1. İyi yaptıkların (2-3 madde)\n2. Eksik kalan önemli sorular (özellikle ' + CASE.focus + ')\n3. Bu anamneze göre öncelikli ayırıcı tanılar (3 madde)\n4. Bir sonraki adım önerisi (1-2 cümle)\nMarkdown kalın yazı kullanma.';
     stream([{ role: 'user', content: prompt }], function (full) { box.textContent = full.replace(/\*\*/g, ''); }, { temperature: 0.3, num_ctx: 6144 })
       .catch(function () { box.textContent = 'Değerlendirme alınamadı. Ollama çalışıyor mu?'; })
       .then(function () { busy = false; });
@@ -362,7 +361,9 @@
     MODEL = ''; connect();
   });
 
-  reset(); connect();
+  $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(CASE.id)); reset(); });
+
+  showCase(pickCase()); reset(); connect();
 })();
 </script>
 </body>
