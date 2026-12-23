@@ -2,7 +2,7 @@
    İki katman: içerik (opak kartlar) ve işlev katmanı (yüzen cam: kenar çubuğu, sekme çubuğu, üst çubuk, yazma alanı).
    Cam yalnızca .material sınıfında; kartlarda cam yok. Açık/koyu görünüm sistem ayarını izler. */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;   /* yalnızca açık (beyaz) tema */
   --bg:#F1F4F7;
   --surface:#FFFFFF;
   --surface-2:#F1F4F7;
@@ -32,35 +32,8 @@
   --or:var(--orange);--or-t:var(--orange);--or-l:var(--orange-soft);
   --te-t:var(--green);--te-l:var(--green-soft);--li-l:var(--purple-soft);
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#001727;
-    --surface:#0A2436;
-    --surface-2:#12304A;
-    --fill:rgba(118,118,128,.24);
-    --fill-2:rgba(118,118,128,.32);
-    --sep:rgba(84,84,88,.6);
-    --label:#F2F6F9;
-    --label-2:#9FB3C4;
-    --label-3:rgba(235,235,245,.3);
-    --accent:#0E5A88;
-    --accent-text:#7FC3E8;
-    --accent-soft:rgba(30,175,199,.16);
-    --red:#FF7A7A;--red-soft:rgba(161,33,35,.32);
-    --green:#4ADE80;--green-soft:rgba(48,209,88,.16);
-    --orange:#FF9F5A;--orange-soft:rgba(255,159,10,.16);
-    --purple:#5CCDE0;--purple-soft:rgba(30,175,199,.18);
-    --mat:rgba(6,30,48,.7);
-    --mat-edge:rgba(255,255,255,.1);
-    --mat-shadow:0 10px 36px rgba(0,0,0,.5);
-    --bubble-pt:#12304A;
-  }
-}
 @media (prefers-contrast:more){
   :root{--label-2:#3A3F4B;--sep:rgba(60,60,67,.4)}
-}
-@media (prefers-contrast:more) and (prefers-color-scheme:dark){
-  :root{--label-2:#D1D1D6;--sep:rgba(235,235,245,.4)}
 }
 
 *{box-sizing:border-box}
@@ -70,7 +43,6 @@ body{font-family:var(--font);font-size:1.0625rem;line-height:1.41;color:var(--la
 /* İçerik katmanı rengi: camın yansıtacağı yumuşak marka tonu (yalnızca arka planda) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(60vw 40vh at 8% -6%,rgba(0,66,106,.14),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(30,175,199,.12),transparent 70%)}
-@media (prefers-color-scheme:dark){body::before{background:radial-gradient(60vw 40vh at 8% -6%,rgba(0,66,106,.5),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(30,175,199,.14),transparent 70%)}}
 a{color:var(--accent-text);text-decoration:none}
 button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
@@ -113,7 +85,6 @@ h1,h2,h3,p{margin:0}
 .brand-mark{width:40px;height:40px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
 .brand-name{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em}
 .brand-sub{font-size:.8125rem;color:var(--label-2);border-left:2px solid var(--ktu-red);padding-left:6px}
-@media (prefers-color-scheme:dark){.brand-sub{border-left-color:#FF7A7A}}
 .nav{display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:14px;color:var(--label);font-size:1.0625rem;min-height:44px}
 .nav svg{flex:none;color:var(--accent-text)}
 .nav .grow{flex:1}

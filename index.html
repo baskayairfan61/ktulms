@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI-SAHA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F1F4F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#001727" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=10">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,7 +85,7 @@
         <div class="card-head"><h2 id="ann-title">Duyurular</h2><p>Dekanlık ve ders kurulu duyuruları</p></div>
       </div>
       <div id="ann-list"></div>
-      <a class="btn-blue" href="dersler.html">Ders kurullarına git</a>
+      <a class="btn-line" href="dersler.html#duyurular">Tüm duyurular</a>
     </section>
   </div>
 
@@ -120,8 +120,8 @@
 
 </div>
 
-<script src="lms.js?v=10"></script>
-<script src="ucep.js?v=10"></script>
+<script src="lms.js?v=11"></script>
+<script src="ucep.js?v=11"></script>
 <script>
   (function () {
     var L = LMS, E = L.esc, I = L.icon, s = L.load();
@@ -138,8 +138,8 @@
     document.getElementById('kurul-title').textContent = k.term.split('·')[1].trim() + ': ' + k.title;
     document.getElementById('k-desc').textContent = k.summary;
     document.getElementById('k-go').href = 'dersler.html?id=' + k.id;
-    var wl = document.getElementById('k-weeks'); wl.style.gridTemplateColumns = 'repeat(' + (nW + 1) + ',minmax(0,1fr))';
-    wl.innerHTML = Array.apply(null, Array(nW)).map(function (_, i) { var n = i + 1; return '<li' + (n === week ? ' class="now" aria-current="step"' : n > week ? ' class="todo"' : '') + ' aria-label="' + n + '. hafta">' + (nW > 8 ? n : n + '. hf') + '</li>'; }).join('') + '<li class="todo">' + (nW > 8 ? 'S' : 'Sınav') + '</li>';
+    var wl = document.getElementById('k-weeks'); wl.style.gridTemplateColumns = 'repeat(' + nW + ',minmax(0,1fr)) auto';
+    wl.innerHTML = Array.apply(null, Array(nW)).map(function (_, i) { var n = i + 1; return '<li' + (n === week ? ' class="now" aria-current="step"' : n > week ? ' class="todo"' : '') + ' aria-label="' + n + '. hafta">' + (nW > 8 ? n : n + '. hf') + '</li>'; }).join('') + '<li class="todo">' + 'Sınav' + '</li>';
     var open = []; k.sections.forEach(function (sc) { sc.items.forEach(function (it) { if (!L.isDone(it, s)) open.push(it); }); });
     open.sort(function (x, y) { return (x.due ? new Date(x.due) : 9e15) - (y.due ? new Date(y.due) : 9e15); });
     document.getElementById('k-goals').innerHTML = '<strong>Sıradaki etkinliklerin</strong>' + (open.length ? open.slice(0, 3).map(function (it) { return '<a href="' + L.itemHref(it, k) + '" style="color:inherit"><span>' + E(it.title.replace(/^[^:]+: /, '')) + (it.due ? ' · ' + L.fmtRel(it.due) : '') + '</span></a>'; }).join('') : '<span>Kuruldaki tüm etkinlikler tamam</span>');
@@ -170,7 +170,7 @@
       stat('takvim.html', 'cal', 'c-red', 'Kurul sınavına', days + ' <small>gün</small>', k.short + ' teorik sınavı · ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long' }) + ', ' + L.fmtTime(k.exam)) +
       stat('notlar.html#devam', 'check', att.p.risk ? 'c-orange' : 'c-green', 'Pratik devam', '%' + att.p.pct, att.p.risk ? 'Dikkat: ' + Math.max(0, att.p.left) + ' saat devamsızlık hakkın kaldı' : 'Zorunlu %' + att.p.limit, att.p.pct, att.p.risk) +
       stat('karne.html', 'task', 'c-purple', 'Beceri karnesi', '%' + kp.pct, kp.done + ' / ' + kp.total + ' onaylı uygulama', kp.pct) +
-      stat('notlar.html#hasta', 'steth', 'c-accent', 'Sanal hasta görüşmesi', an.length + (an.length ? ' <small>ort. %' + cov + '</small>' : ''), an.length ? 'Ortalama kontrol listesi kapsamı' : 'Henüz bitirilmiş görüşme yok', an.length ? cov : null);
+      stat(an.length ? 'notlar.html#hasta' : 'anamnez.html', 'steth', 'c-accent', 'Sanal hasta görüşmesi', an.length + (an.length ? ' <small>ort. %' + cov + '</small>' : ''), an.length ? 'Ortalama kontrol listesi kapsamı' : 'İlk görüşmeni başlat ›', an.length ? cov : null);
 
     // Kurulun ders saatleri: anabilim dalı başına toplam saat (programdan)
     var hrs = k.disciplines.filter(function (x) { return !/^Genel/.test(x[0]); }).map(function (x) { return [x[0], x[1], x[2], x[1] + x[2]]; }).sort(function (a, b) { return b[3] - a[3]; });
