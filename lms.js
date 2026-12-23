@@ -481,6 +481,8 @@
 
   // ---------- Simgeler ----------
   var IC = {
+    // KTÜ logosu, çizgi simge biçiminde: altı açık halka ve içinde iki bacaklı kemer
+    ktu: '<path d="M6.21 18.89A9 9 0 1 1 17.79 18.89"/><path d="M8.9 21V12a3.1 3.1 0 0 1 6.2 0V21"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     steth: '<path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
     book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8"/>',
@@ -512,10 +514,10 @@
 
   // ---------- Kabuk ----------
   var NAV = [
-    ['index.html', 'grid', 'Panel', 'panel'], ['dersler.html', 'book', 'Ders kurulları', 'dersler'], ['anamnez.html', 'steth', 'Sanal Hastalar', 'hasta'],
+    ['index.html', 'ktu', 'Anasayfa', 'panel'], ['dersler.html', 'book', 'Ders kurulları', 'dersler'], ['anamnez.html', 'steth', 'Sanal Hastalar', 'hasta'],
     ['takvim.html', 'cal', 'Takvim', 'takvim'], ['notlar.html', 'grade', 'Notlar ve devam', 'notlar'], ['karne.html', 'task', 'Beceri karnesi', 'karne'], ['ucep.html', 'star', 'UÇEP-2020', 'ucep'], ['profil.html', 'user', 'Profil ve danışman', 'profil']
   ];
-  var TABS = [['index.html', 'grid', 'Panel', 'panel'], ['dersler.html', 'book', 'Dersler', 'dersler'], ['anamnez.html', 'steth', 'Hastalar', 'hasta'], ['takvim.html', 'cal', 'Takvim', 'takvim'], ['profil.html', 'user', 'Profil', 'profil']];
+  var TABS = [['dersler.html', 'book', 'Dersler', 'dersler'], ['anamnez.html', 'steth', 'Hastalar', 'hasta'], ['index.html', 'ktu', 'Anasayfa', 'panel'], ['takvim.html', 'cal', 'Takvim', 'takvim'], ['profil.html', 'user', 'Profil', 'profil']];
   function shell(active) {
     var s = load(), unread = notifications(s).filter(function (n) { return n.unread; }).length;
     var side = '<nav class="side material" aria-label="Ana menü"><div class="brand"><img class="brand-logo" src="ktu-logo.png" width="40" height="40" alt=""><div><div class="brand-name">KTÜ TIP LMS</div><div class="brand-sub">Tıp Fakültesi</div></div></div>' +
