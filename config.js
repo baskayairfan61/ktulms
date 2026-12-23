@@ -1,3 +1,3 @@
-// Varsayılan model sunucusu. Boş bırakılırsa sayfa bu bilgisayardaki Ollama'yı (localhost) kullanır.
-// Tünel ya da kiralık sunucu adresi buraya yazılır, örn. 'https://ornek.trycloudflare.com'
-window.AISAHA_API = '';
+// Varsayılan model sunucusu (MedGemma, Ollama). Bilgisayardaki Ollama'ya ngrok tüneliyle bağlanır;
+// tünelin çalışması için o bilgisayarın açık olması gerekir. Boş bırakılırsa sayfa localhost'u kullanır.
+window.AISAHA_API = 'https://unedited-agreeable-september.ngrok-free.dev';

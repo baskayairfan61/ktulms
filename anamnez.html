@@ -163,6 +163,8 @@
   if (qApi) localStorage.setItem('aisaha-ollama', qApi.replace(/\/+$/, ''));
   var API = localStorage.getItem('aisaha-ollama') || window.AISAHA_API || 'http://localhost:11434';
   var MODEL = localStorage.getItem('aisaha-model') || '';
+  // ngrok ücretsiz tünelinde uyarı sayfasını atlamak için gereken başlık
+  function extraHeaders(h) { if (/ngrok/.test(API)) h['ngrok-skip-browser-warning'] = '1'; return h; }
 
   var PATIENT = [
     'Sen acil serviste yatan bir HASTASIN. Karşındaki kişi doktorun. Rolünden asla çıkma.',
@@ -236,7 +238,7 @@
 
   function connect() {
     setStatus('wait', 'Model aranıyor…');
-    fetch(API + '/api/tags').then(function (r) { return r.json(); }).then(function (d) {
+    fetch(API + '/api/tags', { headers: extraHeaders({}) }).then(function (r) { return r.json(); }).then(function (d) {
       var names = (d.models || []).map(function (m) { return m.name; });
       var found = MODEL && names.indexOf(MODEL) > -1 ? MODEL : names.filter(function (n) { return /medgemma/i.test(n); })[0];
       if (!found) { setStatus('err', 'MedGemma yüklü değil'); return; }
@@ -285,7 +287,7 @@
   function stream(msgs, onToken, opts) {
     return fetch(API + '/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: extraHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ model: MODEL, messages: msgs, stream: true, options: opts || { temperature: 0.5, num_ctx: 4096, num_predict: 90 }, keep_alive: '30m' })
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
