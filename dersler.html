@@ -9,12 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=15"></script>
-<script src="ucep.js?v=15"></script>
+<script src="lms.js?v=16"></script>
+<script src="ucep.js?v=16"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon;
@@ -94,7 +94,7 @@
     var list = L.ANNOUNCEMENTS.filter(function (a) { return a.course === c.id; });
     if (!list.length) return '';
     return '<h2 class="sec-title" id="duyurular">Kurul duyuruları</h2><ul class="list group">' + list.map(function (a) {
-      return '<li><div class="li"><span class="li-ic c-' + c.color + '">' + I('bell') + '</span><span class="li-body"><b>' + E(a.title) + '</b><span>' + E(a.body) + '</span><span class="li-meta"><span>' + E(a.author) + '</span><span>' + L.fmtRel(a.date) + '</span></span></span></div></li>';
+      return '<li><div class="li"><span class="li-ic c-' + c.color + '">' + I('mega') + '</span><span class="li-body"><b>' + E(a.title) + '</b><span>' + E(a.body) + '</span><span class="li-meta"><span>' + E(a.author) + '</span><span>' + L.fmtRel(a.date) + '</span></span></span></div></li>';
     }).join('') + '</ul>';
   }
 

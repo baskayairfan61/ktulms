@@ -435,7 +435,7 @@
     });
     COURSES.forEach(function (c) { if (!c.att) return; var a = attendance(c); ['t', 'p'].forEach(function (k) { var x = a[k]; if (x.risk) n.push({ id: 'att-' + c.id + k + x.absent, title: 'Devam uyarısı · ' + c.short, body: (k === 't' ? 'Teorik' : 'Pratik') + ' derslerde ' + (x.left <= 0 ? 'devamsızlık sınırına ulaştın.' : 'yalnızca ' + x.left + ' saat devamsızlık hakkın kaldı.'), href: 'notlar.html#devam' }); }); });
     COURSES.forEach(function (c) { if (c.exam) { var d = (new Date(c.exam) - Date.now()) / 864e5; if (d >= 0 && d <= 30) n.push({ id: 'exam-' + c.id, title: 'Kurul sınavı · ' + c.short, body: c.title + ' kurul sınavı ' + fmtRel(c.exam), href: 'takvim.html' }); } });
-    ANNOUNCEMENTS.forEach(function (a) { n.push({ id: a.id, title: 'Duyuru · ' + courseById(a.course).short, body: a.title, href: 'dersler.html?id=' + a.course + '#duyurular' }); });
+    // Duyurular bildirim değildir: ana sayfadaki Duyurular kartında ve kurul sayfasında listelenir. Zil yalnızca kişisel hatırlatmalar içindir.
     BADGES.forEach(function (b) { if (b.test(s)) n.push({ id: 'badge-' + b.id, title: 'Yeni rozet', body: b.title + ': ' + b.desc, href: 'profil.html' }); });
     return n.map(function (x) { x.unread = !s.read[x.id]; return x; });
   }
@@ -483,6 +483,7 @@
   var IC = {
     // KTÜ logosu (vektör, orijinal logodan ölçüldü): altı açık halka ve halkanın alt uçlarından merkeze yükselen iki dikme
     ktu: '<path fill="currentColor" stroke="none" d="M10.8 21.93A10 10 0 1 1 13.2 21.93V12h2.6v6.12A7.2 7.2 0 1 0 8.2 18.12V12h2.6z"/>',
+    mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l9 5V5L6 10H4a1 1 0 0 0-1 1z"/><path d="M7 14.5L8.5 19H11l-1-4"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     steth: '<path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
     book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8"/>',
@@ -545,7 +546,7 @@
   }
   function openNotifications() {
     var s = load(), list = notifications(s);
-    var html = list.length ? '<ul class="list">' + list.map(function (n) { return '<li><a class="li" href="' + esc(n.href) + '">' + (n.unread ? '<span class="unread" aria-label="Okunmadı"></span>' : '<span class="unread off" aria-hidden="true"></span>') + '<span class="li-body"><b>' + esc(n.title) + '</b><span>' + esc(n.body) + '</span></span>' + icon('chev', 16) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">Yeni bildirim yok.</p>';
+    var html = list.length ? '<ul class="list">' + list.map(function (n) { return '<li><a class="li" href="' + esc(n.href) + '">' + (n.unread ? '<span class="unread" aria-label="Okunmadı"></span>' : '<span class="unread off" aria-hidden="true"></span>') + '<span class="li-body"><b>' + esc(n.title) + '</b><span>' + esc(n.body) + '</span></span>' + icon('chev', 16) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">Yaklaşan son gün, sınav ya da uyarı yok. Duyurular ana sayfadaki Duyurular kartında.</p>';
     sheet('Bildirimler', html, { onClose: function () { update(function (st) { list.forEach(function (n) { st.read[n.id] = true; }); }); var p = document.querySelector('[data-open-notif] .pill'); if (p) p.remove(); } });
   }
 
