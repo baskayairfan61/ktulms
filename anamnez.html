@@ -137,6 +137,14 @@
         </ol>
         <button class="btn-line" id="retry" type="button">Tekrar dene</button>
       </div>
+      <details style="font-size:12px;color:var(--mut)">
+        <summary style="cursor:pointer;min-height:32px">Model sunucusu</summary>
+        <form id="api-form" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <label for="api-url">Sunucu adresi</label>
+          <input id="api-url" type="url" style="border:1px solid #DCE4F7;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px">
+          <button class="btn-line" type="submit">Kaydet ve bağlan</button>
+        </form>
+      </details>
     </aside>
   </div>
 
@@ -147,9 +155,13 @@
   </section>
 </div>
 
+<script src="config.js"></script>
 <script>
 (function () {
-  var API = localStorage.getItem('aisaha-ollama') || 'http://localhost:11434';
+  // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
+  var qApi = new URLSearchParams(location.search).get('api');
+  if (qApi) localStorage.setItem('aisaha-ollama', qApi.replace(/\/+$/, ''));
+  var API = localStorage.getItem('aisaha-ollama') || window.AISAHA_API || 'http://localhost:11434';
   var MODEL = localStorage.getItem('aisaha-model') || '';
 
   var PATIENT = [
@@ -340,6 +352,13 @@
   $('finish').addEventListener('click', finish);
   $('reset').addEventListener('click', function () { if (!busy) reset(); });
   $('retry').addEventListener('click', connect);
+  $('api-url').value = API;
+  $('api-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('api-url').value.trim().replace(/\/+$/, '');
+    if (v) { API = v; localStorage.setItem('aisaha-ollama', v); } else { localStorage.removeItem('aisaha-ollama'); API = window.AISAHA_API || 'http://localhost:11434'; }
+    MODEL = ''; connect();
+  });
 
   reset(); connect();
 })();
