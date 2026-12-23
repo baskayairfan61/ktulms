@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AI-SAHA · Yapay Zekâ Destekli Sanal Hasta Platformu</title>
+<title>KTÜ Tıp Fakültesi LMS · AI-SAHA</title>
 <meta name="description" content="AI-SAHA: tıp eğitimi için yapay zekâ destekli sanal hasta ve öğrenme yönetim platformu.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -60,41 +60,32 @@
   </header>
 
   <div class="row">
-    <section class="hero" aria-labelledby="case-title">
+    <section class="hero" aria-labelledby="kurul-title">
       <div class="hero-info">
-        <span class="pill hero-tag"><i></i>Devam eden vaka · Acil Tıp</span>
-        <h2 id="case-title">58 yaşında erkek, 2 saattir süren göğüs ağrısı</h2>
-        <p class="hero-desc">Hasta acil servise terli ve huzursuz başvurdu. Şu an tetkik aşamasındasın; isteyeceğin testleri gerekçelendir.</p>
-        <ol class="steps" aria-label="Vaka adımları">
-          <li>Anamnez</li><li>Muayene</li><li class="now" aria-current="step">Tetkik</li><li class="todo">Tanı</li><li class="todo">Tedavi</li>
-        </ol>
-        <div class="goals"><strong>Bu vakanın öğrenim hedefleri</strong><span>Akut koroner sendrom tanısı</span><span>EKG yorumlama</span><span>Acil başlangıç tedavisi</span></div>
+        <span class="pill hero-tag"><i></i><span id="k-tag">KTÜ Tıp Fakültesi · Dönem 3</span></span>
+        <h2 id="kurul-title">Ders kurulu</h2>
+        <p class="hero-desc" id="k-desc"></p>
+        <ol class="steps" id="k-weeks" aria-label="Kurul haftaları"></ol>
+        <div class="goals" id="k-goals"></div>
         <div class="hero-actions">
-          <a class="btn-white" href="anamnez.html?vaka=gogus-agrisi"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Vakaya devam et</a>
-          <a class="btn-ghost" href="anamnez.html?vaka=gogus-agrisi">Vakayı aç</a>
+          <a class="btn-white" id="k-go" href="dersler.html">Kurula git</a>
+          <a class="btn-ghost" href="takvim.html">Ders programı</a>
         </div>
       </div>
-      <div class="monitor">
-        <div class="monitor-head"><span>Vital bulgular</span><span class="pill live"><i></i>Canlı</span></div>
-        <svg class="ecg" viewBox="0 0 236 64" width="100%" height="64" fill="none" role="img" aria-label="EKG ritmi, taşikardik"><path d="M0 36H36L44 36L50 22L56 48L62 6L68 58L74 36H116L124 36L130 24L136 48L142 6L148 58L154 36H196L204 36L210 26L216 46L222 36H236" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        <div class="vitals">
-          <div class="vital"><small>Nabız</small><b>104</b> <em>/dk</em></div>
-          <div class="vital"><small>Tansiyon</small><b>150/95</b> <em>mmHg</em></div>
-          <div class="vital"><small>SpO₂</small><b>%94</b></div>
-          <div class="vital"><small>Ateş</small><b>36,8</b> <em>°C</em></div>
-        </div>
+      <div class="monitor" aria-labelledby="next-title">
+        <div class="monitor-head"><span id="next-title">Sıradaki</span><span class="pill live" id="next-when"></span></div>
+        <div id="next-body" class="next-body"></div>
+        <div class="vitals" id="k-tiles"></div>
       </div>
     </section>
 
-    <section class="ai card" aria-labelledby="ai-title">
+    <section class="ai card" aria-labelledby="ann-title">
       <div class="ai-head">
-        <div class="ai-icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-spark"/></svg></div>
-        <div class="card-head"><h2 id="ai-title">AI Geri Bildirim</h2><p>Son 5 vakandaki performansına göre</p></div>
+        <div class="ai-icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-bell"/></svg></div>
+        <div class="card-head"><h2 id="ann-title">Duyurular</h2><p>Dekanlık ve ders kurulu duyuruları</p></div>
       </div>
-      <div class="insight"><span class="mk ok" aria-hidden="true">✓</span><div><b>Sistematik anamnez</b><p>Kritik soruların %90’ını sordun; risk faktörlerini eksiksiz sorguladın.</p></div></div>
-      <div class="insight"><span class="mk warn" aria-hidden="true">!</span><div><b>Ayırıcı tanı</b><p>İki vakada pulmoner emboliyi ayırıcı tanı listesine eklemedin.</p></div></div>
-      <div class="insight"><span class="mk warn" aria-hidden="true">!</span><div><b>Tetkik istemi</b><p>Gereksiz görüntüleme oranın %30. Önce yatak başı testlerini değerlendir.</p></div></div>
-      <a class="btn-blue" href="dersler.html?id=kvs">Kurul çalışma planını aç</a>
+      <div id="ann-list"></div>
+      <a class="btn-blue" href="dersler.html">Ders kurullarına git</a>
     </section>
   </div>
 
@@ -127,13 +118,13 @@
     <div><h3 id="osce-title">OSCE hazırlık modu</h3><p>Sınav öncesi 12 istasyonluk sanal OSCE provasıyla kendini dene.</p></div>
     <button class="btn-line" type="button" data-soon="OSCE provası">Provaya başla</button>
   </section>
-  <p class="foot">AI-SAHA · Yapay Zekâ Destekli Sanal Hasta Platformu — prototip arayüz, gösterilen veriler örnektir.</p>
+  <p class="foot">AI-SAHA · KTÜ Tıp Fakültesi için öğrenme yönetim sistemi prototipi — gösterilen veriler örnektir.</p>
 </main>
 
 </div>
 
-<script src="lms.js?v=8"></script>
-<script src="ucep.js?v=8"></script>
+<script src="lms.js?v=9"></script>
+<script src="ucep.js?v=9"></script>
 <script>
   (function () {
     var L = LMS, E = L.esc, I = L.icon, s = L.load();
@@ -144,6 +135,35 @@
     var k = L.currentKurul(), week = Math.floor((Date.now() - new Date(k.start)) / (7 * 864e5)) + 1;
     document.getElementById('greet-sub').textContent = L.PROFILE.term + ' · ' + k.term.split('·')[1].trim() + ': ' + k.title + ' · ' + week + '. hafta';
     if (L.notifications(s).some(function (n) { return n.unread; })) { var b = document.getElementById('bell'); b.insertAdjacentHTML('beforeend', '<span class="dot"></span>'); b.setAttribute('aria-label', 'Bildirimler, okunmamış bildirim var'); }
+
+    // Kurul kartı: hafta ilerlemesi, bu haftanın etkinlikleri, sıradaki ders
+    var kStart = new Date(k.start), kExam = new Date(k.exam), nW = Math.max(1, Math.ceil((kExam - kStart) / (7 * 864e5)));
+    document.getElementById('kurul-title').textContent = k.term.split('·')[1].trim() + ': ' + k.title;
+    document.getElementById('k-desc').textContent = k.summary;
+    document.getElementById('k-go').href = 'dersler.html?id=' + k.id;
+    var wl = document.getElementById('k-weeks'); wl.style.gridTemplateColumns = 'repeat(' + (nW + 1) + ',minmax(0,1fr))';
+    wl.innerHTML = Array.apply(null, Array(nW)).map(function (_, i) { var n = i + 1; return '<li' + (n === week ? ' class="now" aria-current="step"' : n > week ? ' class="todo"' : '') + '>' + n + '. hf</li>'; }).join('') + '<li class="todo">Sınav</li>';
+    var open = []; k.sections.forEach(function (sc) { sc.items.forEach(function (it) { if (!L.isDone(it, s)) open.push(it); }); });
+    open.sort(function (x, y) { return (x.due ? new Date(x.due) : 9e15) - (y.due ? new Date(y.due) : 9e15); });
+    document.getElementById('k-goals').innerHTML = '<strong>Sıradaki etkinliklerin</strong>' + (open.length ? open.slice(0, 3).map(function (it) { return '<a href="' + L.itemHref(it, k) + '" style="color:inherit"><span>' + E(it.title.replace(/^[^:]+: /, '')) + (it.due ? ' · ' + L.fmtRel(it.due) : '') + '</span></a>'; }).join('') : '<span>Kuruldaki tüm etkinlikler tamam</span>');
+    var nx = L.events(s).filter(function (e) { return (e.kind === 'session' || e.kind === 'exam') && new Date(e.date) > d; })[0];
+    if (nx) {
+      document.getElementById('next-when').textContent = L.fmtRel(nx.date);
+      document.getElementById('next-body').innerHTML = '<b>' + E(nx.title) + '</b><span>' + L.fmtDate(nx.date, { day: 'numeric', month: 'long', weekday: 'long' }) + ' · ' + L.fmtTime(nx.date) + '</span>' + (nx.where ? '<span>' + E(nx.where) + '</span>' : '');
+    } else document.getElementById('next-when').hidden = true;
+    var kp0 = L.courseProgress(k, s), tq = k.disciplines.reduce(function (a, x) { return a + x[3]; }, 0), tt = k.disciplines.reduce(function (a, x) { return a + x[1]; }, 0), tp = k.disciplines.reduce(function (a, x) { return a + x[2]; }, 0);
+    document.getElementById('k-tiles').innerHTML =
+      '<div class="vital"><small>Hafta</small><b>' + week + '</b> <em>/ ' + nW + '</em></div>' +
+      '<div class="vital"><small>Etkinlik</small><b>' + kp0.done + '</b> <em>/ ' + kp0.total + '</em></div>' +
+      '<div class="vital"><small>Ders saati</small><b>' + tt + '</b> <em>T · ' + tp + ' P</em></div>' +
+      '<div class="vital"><small>Kurul sınavı</small><b>' + tq + '</b> <em>soru</em></div>';
+
+    // Duyurular: dekanlık + kurul
+    var FAC = [{ title: 'Dönem 3 OSCE sınav takvimi yayımlandı', body: 'Dönem sonu OSCE istasyonları ve grup saatleri Dekanlık ilan panosunda.', date: null, href: 'takvim.html', who: 'Dekanlık · Dönem 3 koordinatörlüğü' }];
+    var anns = FAC.concat(L.ANNOUNCEMENTS.map(function (a) { var c = L.courseById(a.course); return { title: a.title, body: a.body, date: a.date, href: 'dersler.html?id=' + a.course + '#duyurular', who: c.title + ' · ' + a.author }; }));
+    document.getElementById('ann-list').innerHTML = anns.slice(0, 3).map(function (a) {
+      return '<a class="insight ann" href="' + a.href + '"><span class="mk ann-mk" aria-hidden="true">' + I('bell', 14) + '</span><div><b>' + E(a.title) + '</b><p>' + E(a.who) + (a.date ? ' · ' + L.fmtRel(a.date) : '') + '</p></div></a>';
+    }).join('');
 
     // Özet kartları: kurul sınavı, devam, beceri karnesi, sanal hasta
     var days = Math.ceil((new Date(k.exam) - Date.now()) / 864e5), att = L.attendance(k), kp = L.karneProgress(s);

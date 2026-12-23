@@ -206,7 +206,7 @@
     { id: 'L6', skill: 'fm', date: day(-6, 15), place: SETTINGS_PLACES[1], sup: SUPERVISORS[1], status: 'bekliyor' }
   ];
 
-  var PROFILE = { name: 'Elif Yıldız', no: '2022-10-0457', term: 'Dönem 3', group: 'PDÖ Grup 7 · Klinik beceri grubu B', faculty: 'Tıp Fakültesi', advisor: 'Dr. Öğr. Üyesi Murat Demir', advisorDept: 'Tıp Eğitimi Anabilim Dalı' };
+  var PROFILE = { name: 'Elif Yıldız', no: '2022-10-0457', term: 'Dönem 3', group: 'PDÖ Grup 7 · Klinik beceri grubu B', faculty: 'KTÜ Tıp Fakültesi', advisor: 'Dr. Öğr. Üyesi Murat Demir', advisorDept: 'Tıp Eğitimi Anabilim Dalı' };
 
   var BADGES = [
     { id: 'ilk-vaka', title: 'İlk vaka', desc: 'İlk sanal hasta görüşmeni tamamla.', test: function (s) { return s.anamnez.length >= 1; } },
@@ -352,7 +352,7 @@
   var TABS = [['index.html', 'grid', 'Panel', 'panel'], ['dersler.html', 'book', 'Dersler', 'dersler'], ['anamnez.html', 'steth', 'Hastalar', 'hasta'], ['takvim.html', 'cal', 'Takvim', 'takvim'], ['profil.html', 'user', 'Profil', 'profil']];
   function shell(active) {
     var s = load(), unread = notifications(s).filter(function (n) { return n.unread; }).length;
-    var side = '<nav class="side material" aria-label="Ana menü"><div class="brand"><div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div><div><div class="brand-name">AI-SAHA</div><div class="brand-sub">Sanal Hasta Platformu</div></div></div>' +
+    var side = '<nav class="side material" aria-label="Ana menü"><div class="brand"><div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div><div><div class="brand-name">AI-SAHA</div><div class="brand-sub">KTÜ Tıp Fakültesi</div></div></div>' +
       NAV.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="nav' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1]) + '<span class="grow">' + n[2] + '</span></a>'; }).join('') +
       '<div class="divider"></div><button type="button" class="nav nav-btn" data-open-notif>' + icon('bell') + '<span class="grow">Bildirimler</span>' + (unread ? '<span class="pill tag-orange">' + unread + '</span>' : '') + '</button></nav>';
     var tabs = '<nav class="tabbar material" aria-label="Sekmeler">' + TABS.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="tab' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1], 24) + n[2] + '</a>'; }).join('') + '</nav>';
