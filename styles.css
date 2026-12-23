@@ -121,26 +121,27 @@ h1,h2,h3,p{margin:0}
 .spacer{flex:1;min-height:16px}
 
 .main{margin-left:288px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 4px 4px}
-.greet{flex:1 1 320px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px) auto;grid-template-areas:"greet search actions";align-items:center;gap:12px;padding:12px 4px 4px}
+.greet{grid-area:greet;min-width:0}
+.top-actions{grid-area:actions;display:flex;align-items:center;gap:8px}
 .greet h1{font-size:2.125rem;line-height:1.2;font-weight:700}
 .greet p{margin-top:4px;font-size:.9375rem;color:var(--label-2)}
-.search{flex:0 1 340px;height:44px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--label-2);background:var(--fill)}
+.search{grid-area:search;margin:0;height:44px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--label-2);background:var(--fill)}
 .search input{border:0;background:transparent;outline:none;font:inherit;font-size:1.0625rem;color:var(--label);width:100%;min-width:0}
 .search input::placeholder{color:var(--label-2)}
 .icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;color:var(--label);padding:0;border:0;background:var(--fill)}
 .dot{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--surface)}
-.profile{border-radius:999px;display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;background:var(--fill)}
+.profile{border:0;border-radius:999px;display:flex;align-items:center;gap:10px;padding:4px 16px 4px 4px;background:var(--fill);color:var(--label);text-align:left;min-height:44px}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--orange-soft);display:flex;align-items:center;justify-content:center;font-size:.9375rem;font-weight:700;color:var(--orange)}
 .profile b{display:block;font-size:.9375rem;font-weight:600}
-.profile span{font-size:.8125rem;color:var(--label-2)}
+.profile-text span{display:block;font-size:.8125rem;color:var(--label-2)}
 
 .row{display:flex;flex-wrap:wrap;gap:16px}
 
 /* Vaka kartı: imza öğe, marka rengi içerik katmanında */
 .hero{flex:2 1 560px;border-radius:28px;padding:24px;background:linear-gradient(145deg,#2F62E0,#1E3FA8);color:#fff;display:flex;flex-wrap:wrap;gap:20px}
 .hero-info{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
-.hero-tag{align-self:flex-start;background:rgba(255,255,255,.18);color:#fff}
+.hero-tag{align-self:flex-start;background:rgba(6,16,60,.32);color:#fff}
 .hero-tag i{width:8px;height:8px;border-radius:50%;background:#FFB48F}
 .hero h2{font-size:1.75rem;font-weight:700;line-height:1.22;letter-spacing:-.01em}
 .hero-desc{font-size:1.0625rem;line-height:1.45;color:#fff;opacity:.92}
@@ -151,10 +152,10 @@ h1,h2,h3,p{margin:0}
 .steps li.todo::before{background:rgba(255,255,255,.3)}
 .goals{display:flex;flex-wrap:wrap;gap:8px;font-size:.8125rem;font-weight:500}
 .goals strong{width:100%;font-weight:600}
-.goals span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16)}
+.goals span{padding:6px 12px;border-radius:999px;background:rgba(6,16,60,.3)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .btn-white{background:#fff;color:#1E3FA8}
-.btn-ghost{background:rgba(255,255,255,.18);color:#fff}
+.btn-ghost{background:rgba(6,16,60,.3);color:#fff}
 .monitor{flex:1 1 260px;max-width:360px;border-radius:22px;padding:16px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
 .monitor-head{display:flex;align-items:center;justify-content:space-between;font-size:.9375rem;font-weight:600}
 .live{background:#fff;color:#B42318}
@@ -216,6 +217,8 @@ h1,h2,h3,p{margin:0}
 .osce h3{font-size:1.0625rem;font-weight:600}
 .osce p{font-size:.9375rem;color:var(--label-2)}
 
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(460px,calc(100% - 32px));padding:12px 18px;border-radius:20px;font-size:.9375rem;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;font-size:.8125rem;color:var(--label-2);padding:8px 0 16px}
 
 /* Sekme çubuğu: dar ekranda yüzen cam kapsül (işlev katmanı). Sekmeler gezinir, eylem yapmaz. */
@@ -227,9 +230,10 @@ h1,h2,h3,p{margin:0}
   .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:999px;color:var(--label);font-size:.75rem;font-weight:600}
   .tab svg{width:24px;height:24px}
   .tab.active{color:var(--accent-text);background:var(--fill)}
-  .search{flex:1 1 100%;order:3}
-  .profile > div:not(.avatar){display:none}
+  .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"greet actions" "search search";align-items:start}
+  .profile-text{display:none}
   .profile{padding:4px}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media (max-width:560px){.monitor{max-width:none}.hero{padding:20px}.hero h2{font-size:1.5rem}.steps{font-size:.75rem}}
 @media (prefers-reduced-motion:reduce){
