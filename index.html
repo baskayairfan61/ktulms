@@ -42,7 +42,7 @@
     <div><div class="brand-name">AI-SAHA</div><div class="brand-sub">Sanal Hasta Platformu</div></div>
   </div>
   <a href="#" class="nav active" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg>Panel</a>
-  <a href="#" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-steth"/></svg><span class="grow">Sanal Hastalar</span><span class="pill" style="background:var(--or-l);color:var(--or-t)">Yeni</span></a>
+  <a href="anamnez.html" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-steth"/></svg><span class="grow">Sanal Hastalar</span><span class="pill" style="background:var(--or-l);color:var(--or-t)">Yeni</span></a>
   <a href="#" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-book"/></svg>Derslerim</a>
   <a href="#" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-folder"/></svg>Vaka Kütüphanesi</a>
   <a href="#" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-cal"/></svg>Takvim</a>
@@ -82,7 +82,7 @@
         </ol>
         <div class="goals"><strong>Bu vakanın öğrenim hedefleri</strong><span>Akut koroner sendrom tanısı</span><span>EKG yorumlama</span><span>Acil başlangıç tedavisi</span></div>
         <div class="hero-actions">
-          <button class="btn-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Vakaya devam et</button>
+          <a class="btn-white" href="anamnez.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Vakaya devam et</a>
           <button class="btn-ghost">Vaka özeti</button>
         </div>
       </div>
@@ -158,6 +158,7 @@
     var navs = document.querySelectorAll('.nav');
     navs.forEach(function (a) {
       a.addEventListener('click', function (e) {
+        if (a.getAttribute('href') !== '#') return;
         e.preventDefault();
         navs.forEach(function (n) { n.classList.remove('active'); n.removeAttribute('aria-current'); });
         a.classList.add('active'); a.setAttribute('aria-current', 'page');
