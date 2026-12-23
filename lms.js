@@ -195,6 +195,18 @@
       ] }
   ];
 
+  COURSES.push({ id: 'ozd', title: 'Ortak zorunlu dersler', short: 'OZD', term: 'Dönem 1 · Yıl boyu', kind: 'ortak', state: 'now', color: 'slate', icon: 'doc',
+    coordinator: 'Yabancı Dil · Atatürk İlkeleri ve İnkılap Tarihi', teacher: '', disciplines: [], att: null,
+    summary: 'Üniversite ortak zorunlu dersleri. Ders saatleri programda kurul derslerinin arasına yerleştirilmiştir.', goals: [], sections: [] });
+
+  // Kurul teorik sınavları dışındaki sınavlar (program)
+  var EXTRA_EXAMS = [
+    { id: 'x-ata', course: 'ozd', type: 'Ara sınav', title: 'Atatürk İlkeleri ve İnkılap Tarihi ara sınavı', date: at('2026-11-16', 9, 0), where: '' },
+    { id: 'x-k3p', course: 'k3', type: 'Pratik', title: 'Anatomi ve Histoloji pratik sınavı', date: at('2027-04-14', 8, 0), where: 'Anatomi ve Histoloji laboratuvarları' },
+    { id: 'x-k4p', course: 'k4', type: 'Pratik', title: 'Anatomi zilli sınav ve Histoloji laboratuvar sınavı', date: at('2027-06-15', 8, 0), where: 'Anatomi ve Histoloji laboratuvarları' },
+    { id: 'x-k4s', course: 'k4', type: 'Sözlü', title: 'Anatomi sözlü sınavı', date: at('2027-06-16', 8, 0), noTime: true, where: 'Saat ve grup listesi ilan edilecek' }
+  ];
+
   // Seçmeli dersler (program). mine: öğrencinin seçtiği dersler (örnek)
   var ELECTIVES = [
     { code: 'TIP1017', title: 'Nefes Farkındalığı', from: '2026-10-07', to: '2026-11-18', chair: 'Prof. Dr. Bahanur Çekiç', dept: 'Anesteziyoloji ve Reanimasyon' },
@@ -275,7 +287,7 @@
     ['2026-12-24', 15, 0, 'Tıbbi Biyoloji · Prenatal tanı', A3 + ' · Prof. Dr. Figen Celep Eyüboğlu', 'k2'],
     ['2026-12-25', 8, 0, 'Biyokimya · Aminoasit sentezi', A3 + ' · 08:00–09:45', 'k2'],
     ['2026-12-25', 13, 0, 'Lab: Kan proteinlerinin ayrılması (devam)', LB + ' · 13:00–16:45', 'k2'],
-    ['2026-12-28', 10, 0, 'Yabancı Dil', '10:00–11:45', 'k2'],
+    ['2026-12-28', 10, 0, 'Yabancı Dil', '10:00–11:45', 'ozd'],
     ['2026-12-28', 13, 0, 'Biyokimya · Pürin ve pirimidin sentezi', A3 + ' · Prof. Dr. Hüseyin Yaman', 'k2'],
     ['2026-12-28', 15, 0, 'Tıbbi Biyoloji · Poligenik ve multifaktöriyel kalıtım', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
     ['2026-12-29', 10, 0, 'Klinikle erken temas: Kanser', A3 + ' · Prof. Dr. Evren Kara (İç Hastalıkları)', 'k2'],
@@ -288,7 +300,7 @@
     ['2026-12-31', 8, 0, 'Lab: Elektroforez ve HPLC', LB + ' · 08:00–11:45', 'k2'],
     ['2026-12-31', 13, 0, 'Tıbbi Biyoloji · Genetik hastalıkların moleküler mekanizmaları', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
     ['2027-01-04', 8, 0, 'Tıbbi Biyoloji · Genetik hastalık örnekleri', A3, 'k2'],
-    ['2027-01-04', 10, 0, 'Yabancı Dil', '10:00–11:45', 'k2'],
+    ['2027-01-04', 10, 0, 'Yabancı Dil', '10:00–11:45', 'ozd'],
     ['2027-01-04', 13, 0, 'Lab: Elektroforez', LB + ' · 13:00–16:45', 'k2'],
     ['2027-01-05', 9, 0, 'Tıbbi Biyoloji · Genetik hastalık örnekleri', A3, 'k2'],
     ['2027-01-05', 10, 0, 'Biyokimya · Metabolik yolakların düzenlenmesi', A3 + ' · Prof. Dr. Yüksel Aliyazıcıoğlu', 'k2'],
@@ -300,7 +312,7 @@
     ['2027-01-07', 14, 0, 'Panel: Tüp bebek ve prenatal tanı', A3 + ' · 14:00–16:45 · Güvendağ Güven, Celep Eyüboğlu, Öztürk Okatan', 'k2'],
     ['2027-01-08', 8, 0, 'Tıbbi Biyoloji · Gen terapisi', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
     ['2027-01-08', 10, 0, 'Biyokimya · Açlık ve toklukta metabolik düzenlenme', A3 + ' · Prof. Dr. Yüksel Aliyazıcıoğlu', 'k2'],
-    ['2027-01-11', 13, 0, 'Yabancı Dil', '13:00–15:45', 'k2'],
+    ['2027-01-11', 13, 0, 'Yabancı Dil', '13:00–15:45', 'ozd'],
     ['2027-01-11', 16, 0, 'Bağımsız çalışma', '', 'k2'],
     ['2027-01-12', 8, 0, 'Tıbbi Biyoloji · Gen terapisi', A3, 'k2'],
     ['2027-01-12', 9, 0, 'Biyokimya · Egzersizde metabolik düzenlenme', A3, 'k2'],
@@ -311,12 +323,10 @@
     ['2027-03-03', 9, 0, 'PDÖ oturumu (2. oturum)', 'PDÖ salonları · gruplara göre', 'k3'],
     ['2027-03-04', 8, 0, 'Beceri: Erişkinde temel yaşam desteği (4–5 Mart)', B1 + ' · gruplara göre', 'hb'],
     ['2027-04-07', 9, 0, 'Entegre oturum: Osteoartrit', A3, 'k3'],
-    ['2027-04-14', 8, 0, 'Anatomi ve Histoloji pratik sınavı', 'Anatomi ve Histoloji laboratuvarları', 'k3'],
     ['2027-04-14', 13, 0, 'Seçmeli: Kök Hücre (TIP1027) başlıyor', 'O2 dersliği · Prof. Dr. Yavuz Tekelioğlu', 'k3'],
     ['2027-05-24', 13, 0, 'Entegre oturum: Yüz felci', A3, 'k4'],
     ['2027-05-27', 8, 0, 'Beceri: Koma pozisyonu (27–28 Mayıs)', B1 + ' · gruplara göre', 'hb'],
-    ['2027-06-10', 13, 0, 'Klinikle erken temas: Görme bozuklukları', A3, 'k4'],
-    ['2027-06-15', 8, 0, 'Anatomi zilli sınav ve Histoloji laboratuvar sınavı', 'Anatomi ve Histoloji laboratuvarları', 'k4']
+    ['2027-06-10', 13, 0, 'Klinikle erken temas: Görme bozuklukları', A3, 'k4']
   ].map(function (r, i) { return { id: 's' + (i + 1), start: at(r[0], r[1], r[2]), title: r[3], where: r[4], course: r[5] }; });
 
   var ANNOUNCEMENTS = [
@@ -419,11 +429,19 @@
     });
     return rows;
   }
+  // Tüm sınavlar: kurul teorik sınavları + pratik/sözlü/ara sınavlar
+  function allExams() {
+    var out = [];
+    COURSES.forEach(function (c) { if (c.exam) out.push({ id: 'x-' + c.id, course: c, type: 'Teorik', title: c.short + ' teorik sınavı', date: c.exam, where: (c.examEnd ? 'Bitiş ' + c.examEnd + ' · ' : '') + (c.state === 'done' ? 'Yapıldı' : (c.examWhere || 'Salonlar daha sonra açıklanacak')) }); });
+    EXTRA_EXAMS.forEach(function (x) { out.push({ id: x.id, course: courseById(x.course), type: x.type, title: x.title, date: x.date, where: x.where, noTime: x.noTime }); });
+    return out.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+  }
   function events(s) {
     var ev = [];
     allItems().forEach(function (x) { if (x.item.due) ev.push({ date: x.item.due, title: x.item.title, kind: 'due', course: x.course, href: itemHref(x.item, x.course), done: isDone(x.item, s) }); });
     SESSIONS.forEach(function (e) { ev.push({ date: e.start, title: e.title, kind: 'session', where: e.where, course: courseById(e.course) }); });
-    COURSES.forEach(function (c) { if (c.exam) ev.push({ date: c.exam, title: c.short + ' teorik sınavı', kind: 'exam', where: (c.examEnd ? 'Bitiş ' + c.examEnd + ' · ' : '') + (c.examWhere || 'Salonlar daha sonra açıklanacak'), course: c }); if (c.start && c.state === 'next') ev.push({ date: c.start, title: c.short + ' kurul tanıtımı: ' + c.title, kind: 'session', where: YEAR.room + ' · ' + c.teacher, course: c }); });
+    allExams().forEach(function (x) { ev.push({ date: x.date, title: x.title, kind: 'exam', where: x.where, course: x.course, examType: x.type }); });
+    COURSES.forEach(function (c) { if (c.start && c.state === 'next') ev.push({ date: c.start, title: c.short + ' kurul tanıtımı: ' + c.title, kind: 'session', where: YEAR.room + ' · ' + c.teacher, course: c }); });
     s.events.forEach(function (e) { ev.push({ date: e.date, title: e.title, kind: 'own', id: e.id, where: e.note }); });
     return ev.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
   }
@@ -434,7 +452,7 @@
       if (s.prefs.remind !== false && e.kind === 'due' && !e.done && d >= 0 && d <= 3) n.push({ id: 'due-' + e.title, title: 'Teslim yaklaşıyor', body: e.title + ' · ' + fmtRel(e.date), href: e.href });
     });
     COURSES.forEach(function (c) { if (!c.att) return; var a = attendance(c); ['t', 'p'].forEach(function (k) { var x = a[k]; if (x.risk) n.push({ id: 'att-' + c.id + k + x.absent, title: 'Devam uyarısı · ' + c.short, body: (k === 't' ? 'Teorik' : 'Pratik') + ' derslerde ' + (x.left <= 0 ? 'devamsızlık sınırına ulaştın.' : 'yalnızca ' + x.left + ' saat devamsızlık hakkın kaldı.'), href: 'notlar.html#devam' }); }); });
-    COURSES.forEach(function (c) { if (c.exam) { var d = (new Date(c.exam) - Date.now()) / 864e5; if (d >= 0 && d <= 30) n.push({ id: 'exam-' + c.id, title: 'Kurul sınavı · ' + c.short, body: c.title + ' kurul sınavı ' + fmtRel(c.exam), href: 'takvim.html' }); } });
+    allExams().forEach(function (x) { var d = (new Date(x.date) - Date.now()) / 864e5; if (d >= 0 && d <= 30) n.push({ id: 'exam-' + x.id, title: x.type + ' sınav · ' + (x.course ? x.course.short : ''), body: x.title + ' · ' + (x.noTime ? fmtDate(x.date, { day: 'numeric', month: 'long' }) : fmtRel(x.date)), href: 'notlar.html#takvim' }); });
     // Duyurular bildirim değildir: ana sayfadaki Duyurular kartında ve kurul sayfasında listelenir. Zil yalnızca kişisel hatırlatmalar içindir.
     BADGES.forEach(function (b) { if (b.test(s)) n.push({ id: 'badge-' + b.id, title: 'Yeni rozet', body: b.title + ': ' + b.desc, href: 'profil.html' }); });
     return n.map(function (x) { x.unread = !s.read[x.id]; return x; });
@@ -484,6 +502,8 @@
     // KTÜ logosu (vektör, orijinal logodan ölçüldü): altı açık halka ve halkanın alt uçlarından merkeze yükselen iki dikme
     ktu: '<path fill="currentColor" stroke="none" d="M10.8 21.93A10 10 0 1 1 13.2 21.93V12h2.6v6.12A7.2 7.2 0 1 0 8.2 18.12V12h2.6z"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l9 5V5L6 10H4a1 1 0 0 0-1 1z"/><path d="M7 14.5L8.5 19H11l-1-4"/><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5.6 9.6A1.6 1.6 0 0 0 5.8 21h12.4a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.2 15h9.6"/>',
+    books: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><path d="M16.4 5.3l3.6-1 3 14.6-3.6 1z"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     steth: '<path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
     book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8"/>',
@@ -514,19 +534,39 @@
   var TYPE = { okuma: ['doc', 'Okuma'], video: ['play', 'Ders kaydı'], vaka: ['steth', 'Sanal hasta'], quiz: ['quiz', 'Kısa sınav'], odev: ['task', 'Ödev'] };
 
   // ---------- Kabuk ----------
+  // Kenar çubuğu: iki düzey (grup başlığı + sayfa), Apple HIG Sidebars
   var NAV = [
-    ['index.html', 'ktu', 'Anasayfa', 'panel'], ['dersler.html', 'book', 'Ders kurulları', 'dersler'], ['anamnez.html', 'steth', 'Sanal Hastalar', 'hasta'],
-    ['takvim.html', 'cal', 'Takvim', 'takvim'], ['notlar.html', 'grade', 'Notlar ve devam', 'notlar'], ['karne.html', 'task', 'Beceri karnesi', 'karne'], ['ucep.html', 'star', 'UÇEP-2020', 'ucep'], ['profil.html', 'user', 'Profil ve danışman', 'profil']
+    ['index.html', 'ktu', 'Anasayfa', 'panel'],
+    'Dönem 1',
+    ['dersler.html', 'book', 'Ders kurulları', 'dersler'], ['takvim.html', 'cal', 'Takvim', 'takvim'], ['notlar.html', 'grade', 'Sınavlar ve notlar', 'notlar'],
+    'Uygulama',
+    ['lab.html', 'flask', 'Laboratuvar ve pratik', 'lab'], ['karne.html', 'task', 'Beceri karnesi', 'karne'], ['anamnez.html', 'steth', 'Sanal hasta', 'hasta'],
+    'Kaynaklar',
+    ['kaynak.html', 'books', 'Ders kaynakları', 'kaynak'], ['ucep.html', 'star', 'UÇEP-2020', 'ucep'],
+    '-',
+    ['profil.html', 'user', 'Profil', 'profil']
   ];
-  var TABS = [['dersler.html', 'book', 'Dersler', 'dersler'], ['anamnez.html', 'steth', 'Hastalar', 'hasta'], ['index.html', 'ktu', 'Anasayfa', 'panel'], ['takvim.html', 'cal', 'Takvim', 'takvim'], ['profil.html', 'user', 'Profil', 'profil']];
+  // Telefon sekme çubuğu = kenar çubuğunun üst düzey grupları (Apple HIG: sekme çubuğu kenar çubuğuna dönüşür)
+  var TABS = [['dersler.html', 'book', 'Dönem 1', ['dersler', 'takvim', 'notlar']], ['lab.html', 'flask', 'Uygulama', ['lab', 'karne', 'hasta']], ['index.html', 'ktu', 'Anasayfa', ['panel']], ['kaynak.html', 'books', 'Kaynaklar', ['kaynak', 'ucep']], ['profil.html', 'user', 'Profil', ['profil']]];
+  // Grup içi sayfalar (telefonda üstte bölümlü seçici olarak)
+  var SUBNAV = { dersler: 'Dönem 1', takvim: 'Dönem 1', notlar: 'Dönem 1', lab: 'Uygulama', karne: 'Uygulama', kaynak: 'Kaynaklar', ucep: 'Kaynaklar' };
+  var SUBLABEL = { dersler: 'Kurullar', takvim: 'Takvim', notlar: 'Sınavlar', lab: 'Laboratuvar', karne: 'Beceri karnesi', hasta: 'Sanal hasta', kaynak: 'Kaynaklar', ucep: 'UÇEP-2020' };
   function shell(active) {
     var s = load(), unread = notifications(s).filter(function (n) { return n.unread; }).length;
     var side = '<nav class="side material" aria-label="Ana menü"><div class="brand"><img class="brand-logo" src="ktu-logo.png" width="40" height="40" alt=""><div><div class="brand-name">KTÜ TIP LMS</div><div class="brand-sub">Tıp Fakültesi</div></div></div>' +
-      NAV.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="nav' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1]) + '<span class="grow">' + n[2] + '</span></a>'; }).join('') +
-      '<div class="divider"></div><button type="button" class="nav nav-btn" data-open-notif>' + icon('bell') + '<span class="grow">Bildirimler</span>' + (unread ? '<span class="pill badge-count">' + unread + '</span>' : '') + '</button></nav>';
-    var tabs = '<nav class="tabbar material" aria-label="Sekmeler">' + TABS.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '" class="tab' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1], 24) + n[2] + '</a>'; }).join('') + '</nav>';
+      NAV.map(function (n) { if (n === '-') return '<div class="divider"></div>'; if (typeof n === 'string') return '<div class="nav-sec" role="presentation">' + n + '</div>'; var on = n[3] === active; return '<a href="' + n[0] + '" class="nav' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1]) + '<span class="grow">' + n[2] + '</span></a>'; }).join('') +
+      '<button type="button" class="nav nav-btn" data-open-notif>' + icon('bell') + '<span class="grow">Bildirimler</span>' + (unread ? '<span class="pill badge-count">' + unread + '</span>' : '') + '</button></nav>';
+    var tabs = '<nav class="tabbar material" aria-label="Sekmeler">' + TABS.map(function (n) { var on = n[3].indexOf(active) >= 0; return '<a href="' + n[0] + '" class="tab' + (on ? ' active" aria-current="page' : '') + '">' + icon(n[1], 24) + n[2] + '</a>'; }).join('') + '</nav>';
     var host = document.createElement('div'); host.innerHTML = side + tabs + '<div class="toast material" id="toast" role="status" aria-live="polite"></div>';
     while (host.firstChild) document.body.appendChild(host.firstChild);
+    var grp = SUBNAV[active], mainEl = document.querySelector('main');
+    if (grp && mainEl) {
+      var pages = [], cur = null;
+      NAV.forEach(function (n) { if (typeof n === 'string') { cur = n; return; } if (cur === grp) pages.push(n); });
+      var sub = document.createElement('nav'); sub.className = 'subnav'; sub.setAttribute('aria-label', grp);
+      sub.innerHTML = pages.map(function (n) { var on = n[3] === active; return '<a href="' + n[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + (SUBLABEL[n[3]] || n[2]) + '</a>'; }).join('');
+      mainEl.parentNode.insertBefore(sub, mainEl);
+    }
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-open-notif]'); if (b) { e.preventDefault(); openNotifications(); } });
   }
 
@@ -552,7 +592,7 @@
 
   window.LMS = {
     COURSES: COURSES, QUIZZES: QUIZZES, SESSIONS: SESSIONS, ANNOUNCEMENTS: ANNOUNCEMENTS, BADGES: BADGES, TYPE: TYPE,
-    KURUL_HISTORY: KURUL_HISTORY, ELECTIVES: ELECTIVES, CLASS_GOALS: CLASS_GOALS, YEAR: YEAR, RULES: RULES, LEVELS: LEVELS, SKILLS: SKILLS, PLACES: SETTINGS_PLACES, SUPERVISORS: SUPERVISORS, SKILL_GROUPS: SKILL_GROUPS, PROFILE: PROFILE,
+    KURUL_HISTORY: KURUL_HISTORY, allExams: allExams, ELECTIVES: ELECTIVES, CLASS_GOALS: CLASS_GOALS, YEAR: YEAR, RULES: RULES, LEVELS: LEVELS, SKILLS: SKILLS, PLACES: SETTINGS_PLACES, SUPERVISORS: SUPERVISORS, SKILL_GROUPS: SKILL_GROUPS, PROFILE: PROFILE,
     skillCount: skillCount, skillPending: skillPending, karneProgress: karneProgress, attendance: attendance, kurulScore: kurulScore, kurulAverage: kurulAverage, currentKurul: currentKurul,
     load: load, save: save, update: update, isDone: isDone, courseProgress: courseProgress, bestQuiz: bestQuiz, grades: grades, events: events,
     notifications: notifications, itemHref: itemHref, findItem: findItem, courseById: courseById, allItems: allItems,

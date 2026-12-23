@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ders kaynakları · KTÜ TIP LMS</title>
+<link rel="icon" href="ktu-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="stylesheet" href="styles.css?v=18">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=18"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('kaynak');
+  var main = document.getElementById('main'), s = L.load(), k = L.currentKurul();
+  // Anabilim dalına göre yaygın temel kaynaklar (örnek okuma listesi)
+  var BOOKS = {
+    'Tıbbi Biyokimya': ['Lippincott Illustrated Reviews: Biochemistry', 'Lehninger Principles of Biochemistry'],
+    'Tıbbi Biyoloji': ['Thompson & Thompson Genetics in Medicine', 'Alberts – Molecular Biology of the Cell'],
+    'Histoloji ve Embriyoloji': ['Langman’s Medical Embryology', 'Junqueira’s Basic Histology'],
+    'Biyoistatistik ve Tıp Bilişimi': ['Daniel – Biostatistics: A Foundation for Analysis in the Health Sciences'],
+    'Biyofizik': ['Hobbie & Roth – Intermediate Physics for Medicine and Biology'],
+    'Anatomi': ['Gray’s Anatomy for Students', 'Netter – Atlas of Human Anatomy'],
+    'Fizyoloji': ['Guyton and Hall – Textbook of Medical Physiology'],
+    'Halk Sağlığı': ['Halk sağlığı ders notları (anabilim dalı)'],
+    'Ruh Sağlığı ve Hastalıkları': ['Davranış bilimleri ders notları (anabilim dalı)']
+  };
+  var order = L.COURSES.filter(function (c) { return c.kind === 'kurul'; }).sort(function (a, b) { return a.no - b.no; });
+  var sel = (location.hash || '#' + k.id).slice(1); if (!L.courseById(sel)) sel = k.id;
+  function render() {
+    var c = L.courseById(sel);
+    var reads = []; c.sections.forEach(function (sc) { sc.items.forEach(function (it) { if (it.type === 'okuma' || it.type === 'video') reads.push(it); }); });
+    var depts = c.disciplines.filter(function (d) { return BOOKS[d[0]]; });
+    main.innerHTML =
+      '<header class="page-head"><div><h1>Ders kaynakları</h1><p>Kurul okumaları, anabilim dallarının temel kaynakları ve program belgeleri</p></div></header>' +
+      '<div class="seg" role="tablist" aria-label="Kurul seç">' + order.map(function (o) { return '<button type="button" role="tab" data-k="' + o.id + '" aria-selected="' + (o.id === sel) + '">' + E(o.short.replace('D1-', '')) + (o.id === k.id ? ' · şu an' : '') + '</button>'; }).join('') + '</div>' +
+      '<h2 class="sec-title">' + E(c.title) + ' · kurul okumaları</h2>' +
+      (reads.length ? '<ul class="list group">' + reads.map(function (it) { var done = L.isDone(it, s); return '<li><a class="li" href="dersler.html?id=' + c.id + '#' + it.id + '"><span class="li-ic c-' + c.color + '">' + I(L.TYPE[it.type][0]) + '</span><span class="li-body"><b>' + E(it.title) + '</b><span class="li-meta"><span>' + it.mins + ' dk</span>' + (done ? '<span class="pill tag-green">Okundu</span>' : '') + '</span></span>' + I('chev', 16) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">Bu kurul için okuma henüz eklenmedi.</p>') +
+      '<h2 class="sec-title">Anabilim dallarının temel kaynakları</h2><section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Anabilim dalı</th><th scope="col">Kaynak</th><th scope="col" class="num">Saat</th></tr></thead><tbody>' +
+        depts.map(function (d) { return '<tr><td>' + E(d[0]) + '</td><td>' + BOOKS[d[0]].map(E).join('<br>') + '</td><td class="num">' + (d[1] + d[2]) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></section><p class="muted" style="font-size:.875rem;padding:0 4px">Örnek okuma listesi: alanın yaygın temel kitapları. Anabilim dallarının ilan ettiği kaynak listesi ve ders notları esastır.</p>' +
+      '<div class="row">' +
+        '<section class="panel card" aria-labelledby="h-doc"><div class="card-head"><h2 id="h-doc">Program belgeleri</h2><p>Dönem 1 için resmi çerçeve</p></div><ul class="list">' +
+          [['cal', 'Ders programı ve takvim', '2026–2027 Dönem 1 haftalık program', 'takvim.html'], ['grade', 'Sınav takvimi', 'Teorik, pratik ve sözlü sınavlar', 'notlar.html#takvim'], ['star', 'Dönem 1 sınıf çıktıları', '16 çıktı: bilgi, beceri, tutum', 'dersler.html#sinif'], ['book', 'Seçmeli dersler', '10 seçmeli ders, tarih ve sorumlular', 'dersler.html#secmeli'], ['star', 'UÇEP-2020', 'Ulusal çekirdek eğitim programı', 'ucep.html']]
+          .map(function (r) { return '<li><a class="li" href="' + r[3] + '" style="padding-left:0;padding-right:0"><span class="li-ic c-navy">' + I(r[0]) + '</span><span class="li-body"><b>' + r[1] + '</b><span>' + r[2] + '</span></span>' + I('chev', 16) + '</a></li>'; }).join('') + '</ul></section>' +
+        '<section class="panel card" aria-labelledby="h-link"><div class="card-head"><h2 id="h-link">Bağlantılar</h2><p>Fakülte sayfaları yeni sekmede açılır</p></div><ul class="list">' +
+          '<li><a class="li" href="https://www.ktu.edu.tr/med" target="_blank" rel="noopener" style="padding-left:0;padding-right:0"><span class="li-ic c-navy">' + I('ktu') + '</span><span class="li-body"><b>KTÜ Tıp Fakültesi</b><span>ktu.edu.tr/med</span></span>' + I('chev', 16) + '</a></li>' +
+        '</ul></section>' +
+      '</div>';
+    main.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { sel = b.getAttribute('data-k'); history.replaceState(null, '', '#' + sel); render(); }); });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

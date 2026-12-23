@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratuvar ve pratik · KTÜ TIP LMS</title>
+<link rel="icon" href="ktu-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="stylesheet" href="styles.css?v=18">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=18"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('lab');
+  var main = document.getElementById('main'), s = L.load(), now = Date.now(), k = L.currentKurul();
+  // Pratik oturumlar: laboratuvar, beceri, PDÖ ve telafi (programdaki SESSIONS'tan)
+  var RX = /^Lab|Beceri|PDÖ|telafi|Bağımsız/i;
+  var prat = L.SESSIONS.filter(function (x) { return RX.test(x.title) && !/^Bağımsız/.test(x.title); });
+  var up = prat.filter(function (x) { return new Date(x.start) > now; });
+  var curP = prat.filter(function (x) { return x.course === k.id; });
+  var exams = L.allExams().filter(function (x) { return x.type !== 'Teorik' && x.type !== 'Ara sınav'; });
+  var nextEx = exams.filter(function (x) { return new Date(x.date) > now; })[0];
+  var att = L.attendance(k).p;
+  function chip(iso) { return '<span class="date-chip"><b>' + new Date(iso).getDate() + '</b><span>' + L.fmtDate(iso, { month: 'short' }) + '</span></span>'; }
+  function row(x) {
+    var past = new Date(x.start) < now, c = L.courseById(x.course);
+    return '<li><div class="li' + (past ? ' past' : '') + '">' + chip(x.start) + '<span class="li-body"><b>' + E(x.title.replace(/^Lab: /, '')) + '</b><span>' + L.fmtDate(x.start, { weekday: 'long' }) + ', ' + L.fmtTime(x.start) + (x.where ? ' · ' + E(x.where) : '') + '</span></span><span class="pill' + (past ? '' : ' tag-teal') + '">' + (past ? 'Yapıldı' : (/^Lab/.test(x.title) ? 'Laboratuvar' : /Beceri/.test(x.title) ? 'Beceri' : /PDÖ/.test(x.title) ? 'PDÖ' : 'Telafi')) + '</span></div></li>';
+  }
+  var LABS = [
+    ['Histoloji - Tıbbi Biyoloji Laboratuvarı', 'Işık mikroskobu, preparat incelemesi, hücre ve doku pratikleri'],
+    ['Tıbbi Mikrobiyoloji - Biyokimya Laboratuvarı', 'Biyokimya deneyleri: protein ayırma, elektroforez, HPLC'],
+    ['Hekimlik Becerileri Uygulama Laboratuvarı (B1)', 'El yıkama, vital bulgular, steril eldiven, temel yaşam desteği, koma pozisyonu'],
+    ['Anatomi laboratuvarı', 'Kas-iskelet ve sinir sistemi pratikleri (3. ve 4. kurul), zilli sınav'],
+    ['Bilgisayar salonu', 'Biyoistatistik uygulamaları, Tıpta makine öğrenmesi']
+  ];
+  var RULES = [
+    'Laboratuvara önlükle ve kapalı ayakkabıyla gir; önlüğü laboratuvar dışında giyme.',
+    'Laboratuvarda yiyecek ve içecek bulundurma; uzun saçları topla.',
+    'Kimyasal ve biyolojik atıkları yalnızca belirtilen atık kaplarına at.',
+    'Mikroskobu taşırken iki elinle tut; işin bitince en küçük büyütmeye al ve tozluğunu kapat.',
+    'Anatomi laboratuvarında kadavraya saygılı davran; fotoğraf ve video çekme.',
+    'Kaza, kesik veya kimyasal sıçramasında hemen sorumlu öğretim elemanına haber ver.'
+  ];
+  main.innerHTML =
+    '<header class="page-head"><div><h1>Laboratuvar ve pratik</h1><p>' + E(L.PROFILE.term) + ' · ' + E(L.PROFILE.group) + '</p></div></header>' +
+    '<div class="row">' +
+      '<div class="stat card"><div class="stat-label"><span class="c-teal">' + I('flask', 18) + '</span>Sıradaki pratik</div><div class="stat-value" style="font-size:1.25rem;line-height:1.3">' + (up[0] ? E(up[0].title.replace(/^Lab: /, '')) : 'Planlanmış pratik yok') + '</div><div class="stat-foot">' + (up[0] ? L.fmtRel(up[0].start) : '') + '</div></div>' +
+      '<div class="stat card"><div class="stat-label"><span class="' + (att.risk ? 'c-orange' : 'c-green') + '">' + I('check', 18) + '</span>Pratik devam · ' + E(k.short) + '</div><div class="stat-value">%' + (att.pct == null ? '–' : att.pct) + '</div><div class="stat-foot">' + att.attended + ' / ' + att.held + ' saat · zorunlu %' + att.limit + ' · kalan hak ' + Math.max(0, att.left) + ' saat</div></div>' +
+      '<div class="stat card"><div class="stat-label"><span class="c-red">' + I('cal', 18) + '</span>Sıradaki pratik sınav</div><div class="stat-value" style="font-size:1.25rem;line-height:1.3">' + (nextEx ? E(nextEx.title) : '–') + '</div><div class="stat-foot">' + (nextEx ? L.fmtDate(nextEx.date, { day: 'numeric', month: 'long', weekday: 'long' }) : '') + '</div></div>' +
+    '</div>' +
+    '<h2 class="sec-title">' + E(k.short) + ' pratikleri</h2><ul class="list group">' + curP.map(row).join('') + '</ul>' +
+    '<p class="muted" style="font-size:.875rem;padding:0 4px">Gösterilen: programdaki laboratuvar, beceri ve telafi oturumları. Grup saatleri laboratuvar panosunda ilan edilir.</p>' +
+    '<h2 class="sec-title">Yılın pratik sınavları</h2><ul class="list group">' + exams.map(function (x) { var past = new Date(x.date) < now; return '<li><div class="li' + (past ? ' past' : '') + '">' + chip(x.date) + '<span class="li-body"><b>' + E(x.title) + '</b><span>' + (x.noTime ? 'Saat ilan edilecek' : L.fmtDate(x.date, { weekday: 'long' }) + ', ' + L.fmtTime(x.date)) + ' · ' + E(x.where || '') + '</span></span><span class="pill ' + (past ? '' : 'tag-red') + '">' + x.type + '</span></div></li>'; }).join('') + '</ul>' +
+    '<h2 class="sec-title">Sonraki kurullarda</h2><ul class="list group">' + up.filter(function (x) { return x.course !== k.id; }).map(row).join('') + '</ul>' +
+    '<div class="row">' +
+      '<section class="panel card" aria-labelledby="h-labs"><div class="card-head"><h2 id="h-labs">Laboratuvarlar</h2><p>Dönem 1 pratiklerinin yapıldığı yerler</p></div><ul class="list">' + LABS.map(function (l) { return '<li><div class="li" style="padding-left:0;padding-right:0"><span class="li-body"><b>' + E(l[0]) + '</b><span>' + E(l[1]) + '</span></span></div></li>'; }).join('') + '</ul></section>' +
+      '<section class="panel card" aria-labelledby="h-rules"><div class="card-head"><h2 id="h-rules">Laboratuvar kuralları</h2><p>Genel kurallar; laboratuvar sorumlusunun talimatları esastır</p></div><ol class="goal-list">' + RULES.map(function (r) { return '<li>' + E(r) + '</li>'; }).join('') + '</ol>' +
+        '<a class="btn-line" href="karne.html">Beceri karnesine uygulama kaydet</a></section>' +
+    '</div>';
+})();
+</script>
+</body>
+</html>

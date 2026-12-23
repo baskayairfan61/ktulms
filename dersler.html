@@ -9,12 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=16"></script>
-<script src="ucep.js?v=16"></script>
+<script src="lms.js?v=18"></script>
+<script src="ucep.js?v=18"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon;
@@ -30,8 +30,8 @@
     return '<a class="course card" href="dersler.html?id=' + c.id + '">' +
       '<div class="course-top"><span class="li-ic c-' + c.color + '">' + I(c.icon, 24) + '</span><div class="li-body"><span>' + E(c.term) + '</span><h2>' + E(c.title) + '</h2></div></div>' +
       '<p class="muted">' + E(c.coordinator) + '</p>' +
-      '<div class="bar" role="img" aria-label="Etkinliklerin yüzde ' + p.pct + '’i tamamlandı"><i style="width:' + p.pct + '%"></i></div>' +
-      '<div class="course-foot"><span>' + p.done + ' / ' + p.total + ' etkinlik</span><span>' + when + '</span></div></a>';
+      (p.total ? '<div class="bar" role="img" aria-label="Etkinliklerin yüzde ' + p.pct + '’i tamamlandı"><i style="width:' + p.pct + '%"></i></div>' : '') +
+      '<div class="course-foot"><span>' + (p.total ? p.done + ' / ' + p.total + ' etkinlik' : 'Programdaki ders saatleri') + '</span><span>' + when + '</span></div></a>';
   }
 
   function list(s) {

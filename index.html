@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -60,22 +60,13 @@
   </header>
 
   <div class="row">
-    <section class="hero" aria-labelledby="kurul-title">
-      <div class="hero-info">
-        <span class="pill hero-tag"><i></i><span id="k-tag">Dönem 1 · 2. Ders Kurulu</span></span>
-        <h2 id="kurul-title">Ders kurulu</h2>
-        <p class="hero-desc" id="k-desc"></p>
-        <div class="kprog" id="k-prog"></div>
-        <div class="hero-actions">
-          <a class="btn-white" id="k-go" href="dersler.html">Kurula git</a>
-          <a class="btn-ghost" href="takvim.html">Ders programı</a>
-        </div>
-      </div>
-      <div class="monitor">
-        <h3 class="monitor-head" id="next-title">Sıradaki dersler</h3>
-        <ol class="mlist" id="next-list" aria-labelledby="next-title"></ol>
-        <h3 class="monitor-head" id="todo-title">Yapılacaklar</h3>
-        <ul class="mlist" id="todo-list" aria-labelledby="todo-title"></ul>
+    <section class="card pad kurul" aria-labelledby="kurul-title">
+      <h2 id="kurul-title">Ders kurulu</h2>
+      <p class="kurul-desc" id="k-desc"></p>
+      <div class="kprog" id="k-prog"></div>
+      <dl class="kfacts" id="k-facts"></dl>
+      <div class="hero-actions">
+        <a class="btn-blue" id="k-go" href="dersler.html">Kurula git</a>
       </div>
     </section>
 
@@ -92,22 +83,28 @@
   <div class="row" id="stats"></div>
 
   <div class="row">
+    <section class="panel card" aria-labelledby="next-title" style="gap:12px">
+      <div class="head-row"><h2 id="next-title" class="h-title">Sıradaki dersler</h2><a href="takvim.html">Tüm program</a></div>
+      <ol class="mlist" id="next-list" aria-labelledby="next-title"></ol>
+    </section>
+
+    <section class="panel card" aria-labelledby="todo-title" style="gap:12px">
+      <div class="head-row"><h2 id="todo-title" class="h-title">Yapılacaklar</h2><a id="todo-go" href="dersler.html">Tümü</a></div>
+      <ul class="mlist" id="todo-list" aria-labelledby="todo-title"></ul>
+    </section>
+
     <section class="panel card" aria-labelledby="skills-title">
       <div class="card-head"><h2 id="skills-title">Kurulun ders saatleri</h2><p id="hours-sub">Anabilim dallarına göre teorik + uygulama</p></div>
       <div id="ucep-cov" class="stack" style="gap:14px"></div>
       <a class="btn-line" id="hours-go" href="dersler.html">Kurul ayrıntıları</a>
     </section>
+  </div>
 
-    <section class="panel card" aria-labelledby="cases-title" style="flex-basis:320px;gap:12px">
+  <div class="row">
+    <section class="panel card" aria-labelledby="cases-title" style="gap:12px">
       <div class="head-row"><h2 id="cases-title" class="h-title">Sana önerilen vakalar</h2><a href="ucep.html">Tümü</a></div>
       <p class="muted" style="font-size:.9375rem;margin-top:-8px">Kurul konularını klinikle ilişkilendiren, henüz görüşmediğin UÇEP hastalıkları</p>
-      <div id="rec-cases" class="stack" style="gap:10px"></div>
-    </section>
-
-    <section class="panel card" aria-labelledby="today-title" style="gap:12px">
-      <div class="card-head"><h2 id="today-title">Bugünün programı</h2><p id="today-date">10 Aralık, Perşembe</p></div>
-      <div id="today-list"></div>
-      <a class="btn-line" href="takvim.html">Takvimi aç</a>
+      <div id="rec-cases" class="rec-grid"></div>
     </section>
   </div>
   <section class="osce card" aria-labelledby="osce-title">
@@ -120,46 +117,44 @@
 
 </div>
 
-<script src="lms.js?v=16"></script>
-<script src="ucep.js?v=16"></script>
+<script src="lms.js?v=18"></script>
+<script src="ucep.js?v=18"></script>
 <script>
   (function () {
     var L = LMS, E = L.esc, I = L.icon, s = L.load();
     L.shell('panel');
     var d = new Date(), h = d.getHours();
     document.getElementById('greeting').textContent = (h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + ', ' + L.PROFILE.name.split(' ')[0];
-    document.getElementById('today-date').textContent = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-    var k = L.currentKurul(), week = Math.floor((Date.now() - new Date(k.start)) / (7 * 864e5)) + 1;
+        var k = L.currentKurul(), week = Math.floor((Date.now() - new Date(k.start)) / (7 * 864e5)) + 1;
     document.getElementById('greet-sub').textContent = L.PROFILE.term + ' · ' + k.term.split('·')[1].trim() + ': ' + k.title + ' · ' + week + '. hafta';
     if (L.notifications(s).some(function (n) { return n.unread; })) { var b = document.getElementById('bell'); b.insertAdjacentHTML('beforeend', '<span class="dot"></span>'); b.setAttribute('aria-label', 'Bildirimler, okunmamış bildirim var'); }
 
     // Kurul kartı: kurulda neredeyim (hafta + sınava kalan), sıradaki dersler, yapılacaklar
     var nW = k.weeks || 8, kS = new Date(k.start), kE = new Date(k.exam);
     var pct = Math.max(0, Math.min(100, Math.round((d - kS) / (kE - kS) * 100)));
-    document.getElementById('k-tag').textContent = L.PROFILE.term + ' · ' + k.term.split('·')[1].trim();
     document.getElementById('kurul-title').textContent = k.title;
     document.getElementById('k-desc').textContent = k.summary;
-    document.getElementById('k-go').href = 'dersler.html?id=' + k.id;
+    document.getElementById('k-go').href = document.getElementById('todo-go').href = 'dersler.html?id=' + k.id;
     document.getElementById('k-prog').innerHTML =
       '<div class="kprog-head"><b>' + week + '. hafta</b><span>' + nW + ' haftalık kurulun %' + pct + '’i geride kaldı</span></div>' +
-      '<div class="kbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Kurul ilerlemesi"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="kprog-foot"><span>Başlangıç · ' + L.fmtDate(k.start, { day: 'numeric', month: 'long' }) + '</span><span>Teorik sınav · ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long' }) + ', ' + L.fmtTime(k.exam) + '</span></div>';
+      '<div class="kbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Kurul ilerlemesi"><i style="width:' + pct + '%"></i></div>';
+    document.getElementById('k-facts').innerHTML = '<div><dt>Kurul başkanı</dt><dd>' + E(k.teacher) + '</dd></div>' + (k.vice ? '<div><dt>Başkan yardımcısı</dt><dd>' + E(k.vice) + '</dd></div>' : '');
     function dayLbl(iso) { var x = new Date(iso), t = new Date(d); t.setHours(0, 0, 0, 0); var n = Math.round((new Date(x.getFullYear(), x.getMonth(), x.getDate()) - t) / 864e5); return n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : L.fmtDate(iso, { day: 'numeric', month: 'short' }); }
-    var up = L.events(s).filter(function (e) { return (e.kind === 'session' || e.kind === 'exam') && new Date(e.date) > d; }).slice(0, 3);
+    var up = L.events(s).filter(function (e) { return (e.kind === 'session' || e.kind === 'exam') && new Date(e.date) > d; }).slice(0, 5);
     document.getElementById('next-list').innerHTML = up.length ? up.map(function (e) {
       var place = String(e.where || '').split(' · ')[0];
       return '<li class="mrow' + (e.kind === 'exam' ? ' exam' : '') + '"><time datetime="' + e.date + '"><span>' + dayLbl(e.date) + '</span><b>' + L.fmtTime(e.date) + '</b></time><div><b>' + E(e.title) + '</b>' + (place ? '<span>' + E(place) + '</span>' : '') + '</div></li>';
     }).join('') : '<li class="mrow"><div><span>Planlanmış ders yok.</span></div></li>';
     var open = []; k.sections.forEach(function (sc) { sc.items.forEach(function (it) { if (!L.isDone(it, s)) open.push(it); }); });
     open.sort(function (x, y) { return (x.due ? new Date(x.due) : 9e15) - (y.due ? new Date(y.due) : 9e15); });
-    document.getElementById('todo-list').innerHTML = open.length ? open.slice(0, 3).map(function (it) {
+    document.getElementById('todo-list').innerHTML = open.length ? open.slice(0, 4).map(function (it) {
       return '<li><a class="mrow todo" href="' + L.itemHref(it, k) + '"><span class="mt-ic">' + I(L.TYPE[it.type][0], 18) + '</span><div><b>' + E(it.title.replace(/^[^:]+: /, '').replace(/\s*\(.*\)\s*$/, '')) + '</b><span>' + L.TYPE[it.type][1] + (it.due ? ' · Son gün ' + L.fmtDate(it.due, { day: 'numeric', month: 'long' }) : '') + '</span></div>' + I('chev', 16) + '</a></li>';
     }).join('') : '<li class="mrow"><div><span>Bu kuruldaki tüm etkinlikleri bitirdin.</span></div></li>';
 
     // Duyurular: dekanlık + kurul
     var FAC = [{ title: '2026–2027 Dönem 1 ders programı yayımlandı', body: 'Kurul tarihleri, seçmeli dersler ve sınav takvimi.', date: null, href: 'takvim.html', who: 'Dönem 1 koordinatörlüğü · ' + L.YEAR.coordinator }];
     var anns = FAC.concat(L.ANNOUNCEMENTS.map(function (a) { var c = L.courseById(a.course); return { title: a.title, body: a.body, date: a.date, href: 'dersler.html?id=' + a.course + '#duyurular', who: c.title + ' · ' + a.author }; }));
-    document.getElementById('ann-list').innerHTML = anns.slice(0, 3).map(function (a) {
+    document.getElementById('ann-list').innerHTML = anns.slice(0, 2).map(function (a) {
       return '<a class="insight ann" href="' + a.href + '"><span class="mk ann-mk" aria-hidden="true">' + I('mega', 14) + '</span><div><b>' + E(a.title) + '</b><p>' + E(a.who) + (a.date ? ' · ' + L.fmtRel(a.date) : '') + '</p></div></a>';
     }).join('');
 
@@ -194,16 +189,6 @@
       var c = CC[x.system] || ['var(--or-l)', 'var(--or-t)', 'steth'];
       return '<a href="anamnez.html?dx=' + x.id + '" class="case"><span class="case-ic" style="background:' + c[0] + ';color:' + c[1] + '">' + I(c[2]) + '</span><span class="case-body"><b>' + E(x.title) + '</b><span class="case-meta"><span class="pill">' + E(UCEP.system(x.system).title) + '</span>' + x.levels.map(UCEP.badge).join('') + '</span></span><span class="go" aria-hidden="true">' + I('chev', 16) + '</span></a>';
     }).join('') : '<p class="empty">Tüm çekirdek hastalıkları en az bir kez görüştün.</p>';
-
-    // Bugünün programı (yoksa yaklaşanlar)
-    function same(a, b) { a = new Date(a); return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
-    var evs = L.events(s), today = evs.filter(function (e) { return same(e.date, d); });
-    var list = today.length ? today : evs.filter(function (e) { return new Date(e.date) > d; }).slice(0, 3);
-    var COL = { exam: 'var(--red)', due: 'var(--orange)', session: 'var(--accent)', own: 'var(--purple)' };
-    document.getElementById('today-list').innerHTML = (today.length ? '' : '<p class="muted" style="font-size:.9375rem">Bugün etkinlik yok. Yaklaşanlar:</p>') + list.map(function (e) {
-      var past = new Date(e.date) < d && e.kind !== 'due';
-      return '<div class="event"><time>' + (today.length ? (e.kind === 'due' ? 'Son' : L.fmtTime(e.date)) : L.fmtDate(e.date, { day: 'numeric', month: 'short' })) + '</time><div class="event-body" style="--ev:' + COL[e.kind] + '"><b>' + E(e.title) + '</b>' + (e.where ? '<span>' + E(e.where) + '</span>' : '') + (e.done ? '<span class="pill tag-green">Tamamlandı</span>' : past ? '<span class="pill">Geçti</span>' : '') + '</div></div>';
-    }).join('');
 
     // Arama: kurullar, etkinlikler, beceriler, UÇEP
     document.getElementById('search-form').addEventListener('submit', function (ev) {

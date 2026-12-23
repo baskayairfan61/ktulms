@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Notlar ve devam · KTÜ TIP LMS</title>
+<title>Sınavlar ve notlar · KTÜ TIP LMS</title>
 <link rel="icon" href="ktu-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=16"></script>
+<script src="lms.js?v=18"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon, R = L.RULES;
   L.shell('notlar');
   var main = document.getElementById('main'), s = L.load();
   function n(x) { return String(x).replace('.', ','); }
-  var TABS = [['kurul', 'Kurul notları'], ['sinav', 'Kısa sınavlar'], ['hasta', 'Sanal hasta'], ['devam', 'Devam']];
+  var TABS = [['takvim', 'Sınav takvimi'], ['kurul', 'Kurul notları'], ['sinav', 'Kısa sınavlar'], ['hasta', 'Sanal hasta'], ['devam', 'Devam']];
 
   // ---- Kurul notları ----
   var avg = L.kurulAverage(), k = L.currentKurul();
@@ -66,9 +66,18 @@
       }).join('');
     }).join('') + '</tbody></table></div></section>';
 
-  var panes = { kurul: kurul, sinav: sinav, hasta: hasta, devam: devam };
-  var start = (location.hash || '#kurul').slice(1); if (!panes[start]) start = 'kurul';
-  main.innerHTML = '<header class="page-head"><div><h1>Notlar ve devam</h1><p>' + E(L.PROFILE.name) + ' · ' + E(L.PROFILE.no) + ' · ' + E(L.PROFILE.term) + '</p></div></header>' +
+  // ---- Sınav takvimi: kurul teorik + pratik/sözlü/ara sınavlar (program) ----
+  var now = Date.now(), ex = L.allExams(), nextX = ex.filter(function (x) { return new Date(x.date) > now; })[0];
+  var TT = { 'Teorik': 'tag-blue', 'Pratik': 'tag-teal', 'Sözlü': 'tag-teal', 'Ara sınav': 'tag-orange' };
+  var takvimP = (nextX ? '<div class="note-box"><b>Sıradaki sınav: ' + E(nextX.title) + '.</b> ' + L.fmtDate(nextX.date, { day: 'numeric', month: 'long', weekday: 'long' }) + (nextX.noTime ? '' : ', ' + L.fmtTime(nextX.date)) + ' · ' + Math.ceil((new Date(nextX.date) - now) / 864e5) + ' gün kaldı.</div>' : '') +
+    '<ul class="list group">' + ex.map(function (x) {
+      var past = new Date(x.date) < now;
+      return '<li><div class="li' + (past ? ' past' : '') + '"><span class="date-chip"><b>' + new Date(x.date).getDate() + '</b><span>' + L.fmtDate(x.date, { month: 'short' }) + '</span></span><span class="li-body"><b>' + E(x.title) + '</b><span>' + (x.noTime ? 'Saat ilan edilecek' : L.fmtDate(x.date, { weekday: 'long' }) + ', ' + L.fmtTime(x.date)) + (x.where ? ' · ' + E(x.where) : '') + '</span></span><span class="pill ' + (past ? '' : TT[x.type] || '') + '">' + (past ? 'Yapıldı' : x.type) + '</span></div></li>';
+    }).join('') + '</ul><p class="muted" style="font-size:.875rem;padding:0 4px">Tarihler KTÜ Tıp Fakültesi 2026–2027 Dönem 1 ders programından. Dönem sonu final ve bütünleme tarihleri fakültece ilan edilir.</p>';
+
+  var panes = { takvim: takvimP, kurul: kurul, sinav: sinav, hasta: hasta, devam: devam };
+  var start = (location.hash || '#takvim').slice(1); if (!panes[start]) start = 'takvim';
+  main.innerHTML = '<header class="page-head"><div><h1>Sınavlar ve notlar</h1><p>' + E(L.PROFILE.name) + ' · ' + E(L.PROFILE.no) + ' · ' + E(L.PROFILE.term) + '</p></div></header>' +
     '<div class="seg" role="tablist" aria-label="Bölümler">' + TABS.map(function (t) { return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="p-' + t[0] + '" aria-selected="' + (t[0] === start) + '" tabindex="' + (t[0] === start ? 0 : -1) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
     TABS.map(function (t) { return '<div class="stack" role="tabpanel" id="p-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (t[0] === start ? '' : ' hidden') + '>' + panes[t[0]] + '</div>'; }).join('');
   var tabs = main.querySelectorAll('[role="tab"]');
