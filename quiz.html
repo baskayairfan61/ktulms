@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kısa sınav · AI-SAHA</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Kısa sınav · KTÜ TIP LMS</title>
+<link rel="icon" href="ktu-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=11"></script>
+<script src="lms.js?v=12"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon;
@@ -25,7 +25,7 @@
   if (!QZ) { main.innerHTML = '<header class="page-head"><div><a class="back" href="dersler.html">' + I('back', 22) + 'Ders kurulları</a><h1>Sınav bulunamadı</h1><p>Bağlantı hatalı olabilir.</p></div></header>'; return; }
   var back = x ? 'dersler.html?id=' + x.course.id + '#' + x.item.id : 'dersler.html';
   var backName = x ? x.course.title : 'Ders kurulları';
-  document.title = 'Kısa sınav: ' + QZ.title + ' · AI-SAHA';
+  document.title = 'Kısa sınav: ' + QZ.title + ' · KTÜ TIP LMS';
 
   function head(sub) { return '<header class="page-head"><div><a class="back" href="' + back + '">' + I('back', 22) + E(backName) + '</a><h1>' + E(QZ.title) + '</h1><p>' + sub + '</p></div></header>'; }
 

@@ -388,3 +388,6 @@ a.insight.ann:hover b{color:var(--accent-text)}
 /* Kurul/sınıf çıktıları listesi */
 .goal-list{margin:6px 0 0;padding-left:1.5em;display:flex;flex-direction:column;gap:6px;font-size:.9375rem;line-height:1.45}
 .goal-list li::marker{color:var(--accent-text);font-weight:600}
+/* KTÜ logosu (kenar çubuğu) */
+.brand-logo{width:40px;height:40px;flex:none;object-fit:contain}
+.brand-name{color:var(--ktu-navy)}
