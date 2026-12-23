@@ -3,210 +3,371 @@
 // Not: Bu prototipte veriler yalnızca bu tarayıcıda saklanır; çok kullanıcılı kullanım için sunucu/veritabanı gerekir.
 (function () {
   'use strict';
-  var KEY = 'aisaha-lms-v1';
+  var KEY = 'aisaha-lms-d1';
   var TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
   function day(offset, h, m) { var d = new Date(TODAY); d.setDate(d.getDate() + offset); if (h == null) d.setHours(23, 59, 0, 0); else d.setHours(h, m || 0, 0, 0); return d.toISOString(); }
 
-  // ---------- Örnek içerik ----------
+  // ---------- Dönem 1 içeriği: KTÜ Tıp Fakültesi 2026–2027 1. Sınıf Ders Programı ----------
+  // Kurul tarihleri, başkanlar, anabilim dalı ders saatleri, oturumlar ve seçmeli dersler programdan alınmıştır.
+  // Okumalar, kısa sınavlar, ödevler, devam sayıları ve not örnekleri prototip için örnek veridir.
+  function at(ymd, h, m) { var p = ymd.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], h == null ? 23 : h, h == null ? 59 : (m || 0)).toISOString(); }
+  var YEAR = { label: '2026–2027', coordinator: 'Dr. Öğr. Üyesi Ali Faruk Özyaşar', coordinatorVice: 'Dr. Öğr. Üyesi Gökhan Yıldız', room: 'Amfi 3 (Dönem 1)' };
+  // Dönem 1 sınıf çıktıları (program, özet)
+  var CLASS_GOALS = [
+    ['Bilgi', 'Canlılığın temel özelliklerini, hücrenin yapısını ve biyomolekülleri açıklar.'],
+    ['Bilgi', 'Biyoenerjetik, metabolizma, enzimler ve konsantrasyon kavramlarını açıklar.'],
+    ['Bilgi', 'Homeostazisi ve organ sistemlerinin genel işleyişini açıklar.'],
+    ['Bilgi', 'Sinir, kas, iskelet ve otonom sinir sisteminin yapı ve işlevini açıklar.'],
+    ['Bilgi', 'Genetik, epigenetik, prenatal gelişim ve rekombinant DNA teknolojisini açıklar.'],
+    ['Bilgi', 'Merkezi ve periferik sinir sistemini, duyusal ve bilişsel işlevleri açıklar.'],
+    ['Bilgi', 'İletişim, psikoloji ve öğrenmenin temel kavramlarını açıklar.'],
+    ['Bilgi', 'Elektromanyetik dalgalar, radyoaktivite, ışık ve sesin biyofiziğini açıklar.'],
+    ['Bilgi', 'Sinirsel iletim, biyopotansiyeller ve elektrik akımının vücuda etkisini açıklar.'],
+    ['Bilgi', 'Yetişkinde ilk yardım ilkelerini açıklar.'],
+    ['Beceri', 'Laboratuvar kurallarına uyar ve ışık mikroskobunu kullanır.'],
+    ['Beceri', 'Araştırma sorusu ve hipotez kurar, temel istatistik yöntemlerini uygular.'],
+    ['Beceri', 'Erken klinik temas oturumlarında hasta ve sağlık ortamını gözlemler.'],
+    ['Beceri', 'Steril eldiven giyer, koma pozisyonu verir, genel durum ve vital bulguları değerlendirir.'],
+    ['Tutum', 'Temel sağlık hizmetlerini ve Türkiye’de sağlık örgütlenmesini tanır.'],
+    ['Tutum', 'Sorumluluk alır, profesyonel davranır ve ekip üyesi olarak çalışır.']
+  ];
+
   var COURSES = [
-    { id: 'kvs', title: 'Kardiyovasküler Sistem', short: 'KVS', term: 'Dönem 3 · 4. Ders Kurulu', kind: 'kurul', state: 'now', color: 'accent', icon: 'heart',
-      start: day(-24, 8, 30), exam: day(18, 9, 30), coordinator: 'Doç. Dr. Ayşe Karaman (Kurul başkanı)',
-      disciplines: [['Kardiyoloji', 34, 6, 30], ['Farmakoloji', 22, 4, 20], ['Patoloji', 20, 6, 18], ['Kalp ve Damar Cerrahisi', 8, 0, 8], ['Radyoloji', 6, 0, 6], ['Çocuk Kardiyolojisi', 6, 0, 6], ['Biyokimya', 6, 0, 6], ['Halk Sağlığı', 6, 0, 6]],
-      att: { t: [46, 52], p: [10, 12] },
-      summary: 'Kalp ve damar hastalıklarının belirtileri, tanısı ve acil yaklaşımı. Akut koroner sendrom odaklı vaka temelli kurul.',
-      teacher: 'Doç. Dr. Ayşe Karaman',
+    { id: 'k1', no: 1, code: '1.01', title: 'Tıbba Giriş, Hücrenin Temel Yapısı ve Bileşenleri', short: 'D1-K1', term: 'Dönem 1 · 1. Ders Kurulu (1.01)', kind: 'kurul', state: 'done', color: 'accent', icon: 'cell',
+      start: at('2026-09-09', 8, 0), exam: at('2026-11-06', 10, 0), weeks: 8,
+      coordinator: 'Prof. Dr. Birgül Kural (Kurul başkanı)', teacher: 'Prof. Dr. Birgül Kural',
+      vice: 'Dr. Öğr. Üyesi Bayram Toraman, Dr. Öğr. Üyesi Ali Faruk Özyaşar',
+      disciplines: [['Tıbbi Biyokimya', 51, 16, 0], ['Genel (tanıtım, bağımsız çalışma, sınav)', 27, 5, 32], ['Tıbbi Biyoloji', 25, 24, 0], ['Anatomi', 20, 6, 0], ['Tıp Tarihi ve Etik', 17, 1, 0], ['Biyofizik', 17, 0, 0], ['Fizyoloji', 9, 4, 0], ['Göğüs Hastalıkları', 8, 0, 0], ['Tıbbi Mikrobiyoloji', 2, 0, 2], ['Tıp Eğitimi', 3, 1, 0], ['Halk Sağlığı', 3, 0, 0], ['İç Hastalıkları', 3, 0, 0], ['Tıbbi Farmakoloji', 3, 0, 0], ['Plastik, Rekonstrüktif ve Estetik Cerrahi', 0, 0, 2], ['Diğer klinik anabilim dalları (7 AD × 1 saat)', 7, 0, 0]],
+      att: { t: [188, 195], p: [55, 57] },
+      summary: 'Tıbba giriş, hücrenin yapısı, biyomoleküller ve enzimler, laboratuvar kuralları ve ışık mikroskobu. Entegre oturum: kistik fibroz.',
+      goals: ['Canlılığın evrimini ve hücrenin temel özelliklerini açıklar.', 'Biyomoleküllerdeki fonksiyonel grupları tanır.', 'Tampon sistemlerini ve konsantrasyon hesaplarını açıklar.', 'Biyomoleküllerde yapı–fonksiyon ilişkisini kurar.', 'Enzimlerin yapısını, kinetiğini ve düzenlenmesini açıklar.', 'Hücre ve organellerin yapı ve işlevini açıklar.', 'Organ sistemlerini ve homeostazisi tanımlar.', 'Laboratuvar kurallarına uyar.', 'Mikroskop türlerini sayar; ışık mikroskobunu kullanır.', 'Bir hastalık örneği (kistik fibroz) üzerinden temel bilimleri ilişkilendirir.', 'Profesyonel tutum sergiler; tıp tarihi ve etiğin temel kavramlarını açıklar.'],
       sections: [
-        { title: '1. Hafta · Göğüs ağrısına yaklaşım', items: [
-          { id: 'kvs-r1', type: 'okuma', title: 'Göğüs ağrısında ayırıcı tanı', mins: 15, body: [
-            'Akut göğüs ağrısında ilk hedef, hayatı tehdit eden beş tanıyı dışlamaktır: akut koroner sendrom, aort diseksiyonu, pulmoner emboli, tansiyon pnömotoraks ve özofagus rüptürü.',
-            'Anamnezde ağrının başlangıcı (ani mi, giderek mi), niteliği (baskı, batma, yırtılma), yayılımı (kol, çene, sırt), süresi ve eforla ilişkisi sorgulanmalıdır.',
-            'Plevritik (nefesle artan) ağrı perikardit, pnömoni ve pulmoner emboliyi; yırtılır tarzda sırta yayılan ağrı aort diseksiyonunu düşündürür.',
-            'Risk faktörleri (sigara, hipertansiyon, diyabet, hiperlipidemi, aile öyküsü) mutlaka sorulur; ancak risk faktörü yokluğu tanıyı dışlamaz.'
+        { title: '1.–3. Hafta · Tıbba giriş ve biyomoleküller', items: [
+          { id: 'k1-r1', type: 'okuma', title: 'Biyomoleküller ve fonksiyonel gruplar', mins: 12, body: [
+            'Biyomoleküllerin dört ana sınıfı karbonhidratlar, lipitler, proteinler ve nükleik asitlerdir; hepsi karbon iskeleti üzerine kurulu fonksiyonel gruplar taşır.',
+            'Hidroksil (–OH), karbonil (C=O), karboksil (–COOH), amino (–NH₂), sülfhidril (–SH) ve fosfat grupları molekülün çözünürlüğünü ve tepkimelerini belirler.',
+            'Suyun polar yapısı ve hidrojen bağları, biyomoleküllerin hücre içindeki davranışını açıklar.'
           ] },
-          { id: 'kvs-v1', type: 'video', title: 'Tipik ve atipik anjina (ders kaydı)', mins: 22, body: [
-            'Tipik anjina üç özellik taşır: retrosternal baskı tarzında ağrı, eforla ya da stresle ortaya çıkma, istirahat veya nitrogliserinle geçme.',
-            'Kadınlarda, yaşlılarda ve diyabetiklerde nefes darlığı, halsizlik ya da epigastrik ağrı gibi atipik başvurular sıktır.',
-            'Bu ders kaydı prototipte metin özeti olarak sunulmaktadır.'
-          ] },
-          { id: 'kvs-c1', type: 'vaka', title: 'Sanal hasta: Göğüs ağrısı (58 yaş, erkek)', mins: 20, vaka: 'gogus-agrisi', due: day(2) }
+          { id: 'k1-r2', type: 'okuma', title: 'Tamponlar ve pH', mins: 10, body: [
+            'Tampon, zayıf bir asit ile onun konjuge bazından oluşur ve pH değişimine direnç gösterir. Henderson–Hasselbalch: pH = pKa + log([A⁻]/[HA]).',
+            'Kanın başlıca tamponu bikarbonat sistemidir; normal arteriyel pH 7,35–7,45 aralığındadır.'
+          ] }
         ] },
-        { title: '2. Hafta · Akut koroner sendrom', items: [
-          { id: 'kvs-r2', type: 'okuma', title: 'AKS: tanı ve ilk müdahale', mins: 18, body: [
-            'Tanı; klinik tablo, 12 derivasyonlu EKG (ilk 10 dakika içinde) ve yüksek duyarlıklı troponin ile konur.',
-            'Ardışık iki derivasyonda ST yükselmesi STEMI lehinedir ve acil reperfüzyon (tercihen primer PKG) gerektirir.',
-            'Kontrendikasyon yoksa aspirin 150–300 mg çiğnetilerek verilir. Oksijen yalnızca SpO₂ %90’ın altındaysa önerilir.',
-            'Troponin miyokard hasarından 3–6 saat sonra yükselir; ilk ölçüm normalse seri ölçüm yapılır.'
+        { title: '4.–8. Hafta · Hücre, enzimler ve mikroskopi', items: [
+          { id: 'k1-r3', type: 'okuma', title: 'Hücre ve organeller', mins: 14, body: [
+            'Plazma zarı akışkan mozaik modeline uyar; fosfolipit çift katmanı, kolesterol ve zar proteinlerinden oluşur.',
+            'Mitokondri oksidatif fosforilasyonla ATP üretir; granüllü endoplazmik retikulum protein sentezler, Golgi aygıtı proteinleri paketler, lizozomlar hücre içi sindirimi yürütür.',
+            'Kistik fibrozda CFTR klor kanalındaki bozukluk, zar proteini işlevinin klinik önemini gösteren klasik örnektir.'
           ] },
-          { id: 'kvs-q1', type: 'quiz', title: 'Kısa sınav: Akut koroner sendrom', mins: 10, quiz: 'q-aks', due: day(4) },
-          { id: 'kvs-a1', type: 'odev', title: 'Ödev: Vaka raporu (göğüs ağrısı)', mins: 45, due: day(6),
-            prompt: 'Sanal hastadan aldığın anamnezi SOAP biçiminde özetle: öznel bulgular, nesnel bulgular, değerlendirme (ilk üç ayırıcı tanı ve gerekçeleri), plan (ilk istenecek tetkikler). En az 150 kelime.' }
-        ] },
-        { title: '3. Hafta · Kalp yetmezliği ve ritim bozuklukları', items: [
-          { id: 'kvs-r3', type: 'okuma', title: 'Kalp yetmezliğinde anamnez ipuçları', mins: 12, body: [
-            'Ortopne (düz yatınca nefes darlığı), paroksismal noktürnal dispne ve kısa sürede kilo artışı sol ve sağ kalp yetmezliğinin önemli anamnez bulgularıdır.',
-            'Dekompansasyonun sık nedenleri: ilaç uyumsuzluğu, tuz yükü, enfeksiyon, iskemi ve aritmilerdir (özellikle atriyal fibrilasyon).'
-          ] },
-          { id: 'kvs-c2', type: 'vaka', title: 'Sanal hasta: Kalp yetersizliği (UÇEP: T-A-K-İ)', mins: 20, dx: 'ky', due: day(10) }
+          { id: 'k1-q1', type: 'quiz', title: 'Kısa sınav: Hücre ve biyomoleküller', mins: 8, quiz: 'q-hucre' }
         ] }
       ] },
-    { id: 'kb', title: 'Mesleksel Beceriler ve İletişim', short: 'MB', term: 'Dönem 3 · Yıl boyu süren ders', kind: 'boylamsal', state: 'now', color: 'green', icon: 'steth',
-      coordinator: 'Dr. Öğr. Üyesi Murat Demir (Tıp Eğitimi AD)',
-      disciplines: [['Klinik beceri uygulamaları', 0, 40, 0], ['Hekimlik uygulamaları – iletişim', 12, 8, 0]],
-      att: { t: [9, 10], p: [26, 28] },
-      summary: 'Hasta ile görüşme, yapılandırılmış anamnez (OPQRST/SOCRATES) ve iletişim becerileri.',
-      teacher: 'Dr. Öğr. Üyesi Murat Demir',
+    { id: 'k2', no: 2, code: '1.02', title: 'Hücre Metabolizması ve Genetik', short: 'D1-K2', term: 'Dönem 1 · 2. Ders Kurulu (1.02)', kind: 'kurul', state: 'now', color: 'purple', icon: 'dna',
+      start: at('2026-11-09', 8, 0), exam: at('2027-01-15', 10, 0), examEnd: '11:50', examWhere: 'Salonlar daha sonra açıklanacak', weeks: 10,
+      coordinator: 'Prof. Dr. Ersan Kalay (Kurul başkanı)', teacher: 'Prof. Dr. Ersan Kalay', vice: 'Prof. Dr. Ahmet Alver',
+      disciplines: [['Biyoistatistik ve Tıp Bilişimi', 34, 33, 0], ['Tıbbi Biyokimya', 46, 17, 0], ['Tıbbi Biyoloji', 50, 10, 1], ['Genel (tanıtım, bağımsız çalışma, sınav)', 8, 5, 21], ['Tıp Eğitimi', 2, 22, 0], ['Histoloji ve Embriyoloji', 16, 4, 0], ['Biyofizik', 18, 0, 0], ['Halk Sağlığı', 5, 0, 0], ['Acil Tıp', 3, 0, 0], ['İç Hastalıkları', 1, 0, 0], ['Tıbbi Patoloji', 1, 0, 0]],
+      att: { t: [118, 124], p: [56, 60] },
+      summary: 'Enerji metabolizması, genetik bilgi akışı, prenatal gelişim, biyoistatistik ve temel sağlık hizmetleri. Entegre oturum: kilo artışı ve obezite.',
+      goals: ['Biyoenerjetiğin temel ilkelerini açıklar.', 'Karbonhidrat, lipit ve aminoasit metabolizmasındaki yolları ve düzenlenmelerini açıklar.', 'Genetik bilgi akışını, kalıtım modellerini ve epigenetiği açıklar.', 'Rekombinant DNA teknolojisini ve gen terapisini açıklar.', 'Prenatal gelişim dönemlerini açıklar.', 'Embriyo dışı oluşumları, doğum defektlerini ve prenatal tanıyı açıklar.', 'Elektromanyetik dalgaları ve radyoaktiviteyi açıklar.', 'Araştırma değişkenlerini tanımlar.', 'Verileri uygun grafik ve tablolarla özetler.', 'Olasılığın temel kurallarını uygular.', 'Hipotez kurar ve uygun testi seçer.', 'Temel sağlık hizmetlerini açıklar.', 'Türkiye’de sağlık örgütlenmesini açıklar.', 'Bir hastalık örneği (obezite) üzerinden temel bilimleri ilişkilendirir.', 'Profesyonel tutum sergiler.', 'Erişkinde ilk yardım ilkelerini açıklar.', 'Simüle ortamda genel durum ve vital bulguları değerlendirir.', 'Steril eldiven giyer.'],
       sections: [
-        { title: 'Modül 1 · Görüşmenin yapısı', items: [
-          { id: 'kb-r1', type: 'okuma', title: 'Anamnezin bölümleri', mins: 10, body: [
-            'Standart anamnez: kimlik bilgileri, başvuru yakınması, şimdiki hastalık öyküsü, özgeçmiş (hastalıklar, ameliyatlar, ilaçlar, alerjiler), soygeçmiş, sosyal öykü (sigara, alkol, meslek, yaşam koşulları) ve sistemlerin sorgulanması.',
-            'Görüşmeye kendini tanıtarak ve açık uçlu bir soruyla başla (“Sizi buraya getiren nedir?”), ardından kapalı uçlu sorularla ayrıntılandır.',
-            'Sigara öyküsü paket-yıl olarak kaydedilir: günde içilen paket sayısı × içilen yıl.'
+        { title: '1.–3. Hafta · Biyoenerjetik ve karbonhidrat metabolizması', items: [
+          { id: 'k2-r1', type: 'okuma', title: 'Biyoenerjetik ve ATP', mins: 12, body: [
+            'Bir tepkimenin kendiliğinden yürüyüp yürümeyeceğini serbest enerji değişimi (ΔG) belirler; ΔG < 0 ise tepkime ekzergoniktir.',
+            'Hücre, endergonik tepkimeleri ATP hidrolizine (ΔG°′ ≈ –7,3 kcal/mol) eşleyerek yürütür.',
+            'Elektron taşıma zinciri ve oksidatif fosforilasyon iç mitokondri zarında gerçekleşir; NADH ve FADH₂’nin elektronları sonunda oksijene aktarılır.'
           ] },
-          { id: 'kb-r2', type: 'okuma', title: 'Ağrının sorgulanması: SOCRATES', mins: 8, body: [
-            'S (Site) yer · O (Onset) başlangıç · C (Character) nitelik · R (Radiation) yayılım · A (Associations) eşlik eden belirtiler · T (Time course) zaman seyri · E (Exacerbating/relieving) artıran/azaltan etkenler · S (Severity) şiddet (0–10).',
-            'Sanal hasta görüşmelerinde sağ paneldeki kontrol listesi bu başlıkların çoğunu takip eder.'
+          { id: 'k2-r2', type: 'okuma', title: 'Glikoliz, glukoneogenez ve glikojen', mins: 15, body: [
+            'Glikoliz sitoplazmada bir glukozdan iki piruvat, net 2 ATP ve 2 NADH üretir. Hız kısıtlayıcı enzim fosfofruktokinaz-1’dir.',
+            'Glukoneogenez açlıkta karaciğer ve böbrekte laktat, gliserol ve glukojenik aminoasitlerden glukoz yapar; glikolizin üç geri dönüşümsüz basamağı farklı enzimlerle aşılır.',
+            'İnsülin glikojen sentezini, glukagon ve adrenalin glikojen yıkımını uyarır. Açlık–tokluk döngüsü bu hormonların dengesiyle düzenlenir.'
           ] },
-          { id: 'kb-q1', type: 'quiz', title: 'Kısa sınav: Anamnez teknikleri', mins: 8, quiz: 'q-anamnez', due: day(3) }
+          { id: 'k2-q1', type: 'quiz', title: 'Kısa sınav: Hücre metabolizması', mins: 8, quiz: 'q-metabolizma' }
         ] },
-        { title: 'Modül 2 · Sanal hasta pratiği', items: [
-          { id: 'kb-c1', type: 'vaka', title: 'Sanal hasta: Rastgele acil vaka 1', mins: 20, vaka: '' },
-          { id: 'kb-c2', type: 'vaka', title: 'Sanal hasta: Rastgele acil vaka 2', mins: 20, vaka: '' }
+        { title: '4.–6. Hafta · Genetik bilgi akışı, ilk yardım ve beceriler', items: [
+          { id: 'k2-r3', type: 'okuma', title: 'DNA’dan proteine', mins: 14, body: [
+            'Replikasyon yarı korunumludur; DNA polimeraz yeni zinciri yalnızca 5′→3′ yönünde uzatır.',
+            'Transkripsiyonda RNA polimeraz II ökaryotlarda mRNA öncüllerini sentezler; kapak ekleme, poli-A kuyruğu ve kırpılma (splicing) ile olgun mRNA oluşur.',
+            'Translasyon ribozomda gerçekleşir; AUG başlangıç, UAA, UAG ve UGA bitiş kodonlarıdır.'
+          ] },
+          { id: 'k2-r4', type: 'okuma', title: 'Erişkinde ilk yardım ilkeleri', mins: 10, body: [
+            'Önce olay yerinin, kendinin ve hastanın güvenliği sağlanır; 112 aranır.',
+            'Bilinç değerlendirilir, hava yolu açılır (baş geri–çene yukarı), solunum 10 saniyeden kısa sürede kontrol edilir.',
+            'Bilinci kapalı ama solunumu olan hastaya koma (derlenme) pozisyonu verilir; solunum yoksa temel yaşam desteğine başlanır.'
+          ] },
+          { id: 'k2-q2', type: 'quiz', title: 'Kısa sınav: İlk yardım ve vital bulgular', mins: 6, quiz: 'q-ilkyardim' }
+        ] },
+        { title: '7.–8. Hafta · Aminoasit metabolizması, kanser genetiği ve prenatal gelişim', items: [
+          { id: 'k2-r5', type: 'okuma', title: 'Aminoasit yıkımı ve üre döngüsü', mins: 12, body: [
+            'Aminoasitlerin amino grubu transaminasyonla glutamata aktarılır; glutamat dehidrogenaz serbest amonyak oluşturur.',
+            'Amonyak karaciğerde üre döngüsüyle üreye çevrilir. Döngünün ilk iki basamağı mitokondride, kalanı sitoplazmada gerçekleşir.',
+            'Üre döngüsü enzim eksikliklerinde hiperamonyemi gelişir; bu durum kusma, letarji ve bilinç bozukluğuyla seyreder.'
+          ] },
+          { id: 'k2-r6', type: 'okuma', title: 'Gelişmenin 3.–8. haftaları', mins: 10, body: [
+            '3. haftada gastrulasyonla üç germ yaprağı (ektoderm, mezoderm, endoderm) oluşur.',
+            '3.–8. haftalar embriyonik dönemdir; organ taslakları bu dönemde oluşur. Bu nedenle teratojenlere en duyarlı dönemdir.',
+            '9. haftadan doğuma kadar süren fötal dönemde doku ve organlar büyür ve olgunlaşır.'
+          ] },
+          { id: 'k2-c1', type: 'vaka', title: 'Sanal hasta: Hipoglisemi (açlık–tokluk metabolizmasıyla ilişkilendir)', mins: 15, dx: 'hipoglisemi', due: at('2027-01-08') }
+        ] },
+        { title: '9.–10. Hafta · Genetik hastalıklar, biyoistatistik ve kurul sınavı', items: [
+          { id: 'k2-r7', type: 'okuma', title: 'Hipotez testlerinin mantığı', mins: 12, body: [
+            'Sıfır hipotezi (H₀) “fark yoktur” der; p değeri, H₀ doğruyken gözlenen kadar uç bir sonucun elde edilme olasılığıdır.',
+            'p < 0,05 ise H₀ reddedilir. Gerçekte fark yokken H₀’ı reddetmek I. tip hata (α), fark varken reddetmemek II. tip hatadır (β).',
+            'Sürekli verilerde iki bağımsız grup için t testi, kategorik verilerde ki-kare testi temel seçeneklerdir.'
+          ] },
+          { id: 'k2-c2', type: 'vaka', title: 'Sanal hasta: Diyabet ve ketoasidoz (insülin eksikliğinde metabolizma)', mins: 20, dx: 'dka', due: at('2027-01-12') },
+          { id: 'k2-a1', type: 'odev', title: 'Ödev: Küçük bir veri setini özetle', mins: 40, due: at('2027-01-11'),
+            prompt: 'Sınıfından topladığın (ya da öğretim üyesinin verdiği) 20 kişilik boy–kilo verisinde değişken türlerini belirt, ortalama, ortanca ve standart sapmayı hesapla, uygun bir grafik seç ve gerekçelendir. Bir araştırma sorusu ve buna uygun H₀/H₁ yaz. En az 150 kelime.' },
+          { id: 'k2-q3', type: 'quiz', title: 'Kısa sınav: Genetik ve biyoistatistik', mins: 8, quiz: 'q-genetik', due: at('2027-01-13') }
         ] }
       ] },
-    { id: 'sol', title: 'Solunum Sistemi', short: 'SOL', term: 'Dönem 3 · 5. Ders Kurulu', kind: 'kurul', state: 'next', color: 'purple', icon: 'lungs',
-      start: day(21, 8, 30), exam: day(56, 9, 30), coordinator: 'Prof. Dr. Selim Aksoy (Kurul başkanı)',
-      disciplines: [['Göğüs Hastalıkları', 30, 6, 30], ['Farmakoloji', 18, 2, 18], ['Patoloji', 18, 4, 18], ['Göğüs Cerrahisi', 8, 0, 8], ['Radyoloji', 8, 2, 8], ['Mikrobiyoloji', 10, 2, 10], ['Çocuk Göğüs Hastalıkları', 8, 0, 8]],
+    { id: 'k3', no: 3, code: '1.03', title: 'Doku ve Kas-İskelet Sistemi', short: 'D1-K3', term: 'Dönem 1 · 3. Ders Kurulu (1.03)', kind: 'kurul', state: 'next', color: 'orange', icon: 'bone',
+      start: at('2027-02-15', 8, 0), exam: at('2027-04-16', 13, 30), weeks: 8,
+      coordinator: 'Prof. Dr. Engin Yenilmez (Kurul başkanı)', teacher: 'Prof. Dr. Engin Yenilmez', vice: 'Doç. Dr. Mukadder Okuyan',
+      disciplines: [['Anatomi', 48, 61, 0], ['Histoloji ve Embriyoloji', 37, 25, 0], ['Fizyoloji', 39, 11, 0], ['Genel (tanıtım, bağımsız çalışma, sınav)', 3, 4, 27], ['Biyofizik', 12, 0, 0], ['Tıp Eğitimi', 0, 7, 0], ['Tıbbi Biyokimya', 6, 0, 0], ['Halk Sağlığı', 4, 0, 0], ['Biyoistatistik ve Tıp Bilişimi', 2, 0, 0], ['Aile Hekimliği', 2, 0, 0], ['Nöroloji', 2, 0, 0], ['Ortopedi ve Travmatoloji', 2, 0, 0], ['Fiziksel Tıp ve Rehabilitasyon', 0, 1, 0], ['Radyoloji', 1, 0, 0], ['Dekanlık', 1, 0, 0]],
       att: { t: [0, 0], p: [0, 0] },
-      summary: 'Nefes darlığı, öksürük ve göğüs ağrısıyla başvuran hastaya yaklaşım.',
-      teacher: 'Prof. Dr. Selim Aksoy',
+      summary: 'Temel dokular, kas-iskelet sisteminin anatomisi, histolojisi ve fizyolojisi. Beceriler: temel yaşam desteği, atel, bandaj ve turnike. Entegre oturum: osteoartrit.',
+      goals: ['Epitel, bağ, kas ve sinir dokusunun yapısını açıklar.', 'Kemik, eklem ve kasların anatomisini açıklar.', 'Kas kasılmasının mekanizmasını açıklar.', 'Kas-iskelet sisteminin biyofiziğini açıklar.', 'Bir hastalık örneği (osteoartrit) üzerinden temel bilimleri ilişkilendirir.', 'Probleme dayalı öğrenim oturumlarına etkin katılır.', 'Erişkinde temel yaşam desteği uygular.', 'Atel, bandaj ve turnike uygular.'],
       sections: [
-        { title: '1. Hafta · Nefes darlığı', items: [
-          { id: 'sol-r1', type: 'okuma', title: 'Akut nefes darlığında ayırıcı tanı', mins: 14, body: [
-            'Ani başlangıçlı nefes darlığı: pulmoner emboli, pnömotoraks, anafilaksi, akut kalp yetmezliği ve astım atağı.',
-            'Pulmoner emboli olasılığı Wells skoru ile değerlendirilir; hareketsizlik, yakın zamanda cerrahi, östrojen kullanımı ve tek taraflı bacak şişliği önemli anamnez ipuçlarıdır.',
-            'Spontan pnömotoraks tipik olarak uzun boylu, zayıf, sigara içen genç erkeklerde ani yan ağrısı ve nefes darlığıyla görülür.'
+        { title: '1. Hafta · Temel dokular', items: [
+          { id: 'k3-r1', type: 'okuma', title: 'Dört temel doku', mins: 10, body: [
+            'Vücut dört temel dokudan oluşur: epitel, bağ, kas ve sinir dokusu.',
+            'Epitel doku yüzeyleri örter ve bezleri oluşturur; bazal membran üzerine oturur ve damar içermez.',
+            'Kas dokusu iskelet, kalp ve düz kas olmak üzere üçe ayrılır; iskelet kası çizgili ve istemlidir.'
           ] },
-          { id: 'sol-c1', type: 'vaka', title: 'Sanal hasta: Nefes darlığı (34 yaş, kadın)', mins: 25, vaka: 'nefes-darligi', due: day(26) },
-          { id: 'sol-q1', type: 'quiz', title: 'Kısa sınav: Solunum acilleri', mins: 8, quiz: 'q-solunum', due: day(30) }
+          { id: 'k3-q1', type: 'quiz', title: 'Kısa sınav: Doku ve kas-iskelet', mins: 6, quiz: 'q-doku', due: at('2027-02-26') }
         ] }
       ] },
-    { id: 'end', title: 'Endokrin Sistem ve Metabolizma', short: 'END', term: 'Dönem 3 · 6. Ders Kurulu', kind: 'kurul', state: 'next', color: 'orange', icon: 'drop',
-      start: day(63, 8, 30), exam: day(91, 9, 30), coordinator: 'Doç. Dr. Leyla Şahin (Kurul başkanı)',
-      disciplines: [['Endokrinoloji', 28, 4, 30], ['Farmakoloji', 18, 2, 20], ['Patoloji', 14, 4, 16], ['Biyokimya', 12, 4, 14], ['Çocuk Endokrinolojisi', 10, 0, 12], ['Nükleer Tıp', 6, 0, 8]],
+    { id: 'k4', no: 4, code: '1.04', title: 'Merkezi Sinir Sistemi (Nörolojik Bilimler)', short: 'D1-K4', term: 'Dönem 1 · 4. Ders Kurulu (1.04)', kind: 'kurul', state: 'next', color: 'red', icon: 'brain',
+      start: at('2027-04-19', 8, 0), exam: at('2027-06-25', 10, 0), weeks: 9,
+      coordinator: 'Doç. Dr. Ömer Faruk Kalkan (Kurul başkanı)', teacher: 'Doç. Dr. Ömer Faruk Kalkan', vice: 'Öğr. Gör. Dr. Ali Yavuz Uzun, Dr. Öğr. Üyesi Aykut Karahan',
+      disciplines: [['Genel (tanıtım, bağımsız çalışma, sınav)', 8, 20, 54], ['Anatomi', 42, 34, 0], ['Fizyoloji', 32, 10, 0], ['Ruh Sağlığı ve Hastalıkları', 28, 0, 0], ['Histoloji ve Embriyoloji', 9, 9, 0], ['Biyofizik', 10, 0, 0], ['Tıp Eğitimi', 1, 5, 0], ['Nöroloji', 3, 0, 0], ['Tıp Tarihi ve Etik', 2, 0, 0], ['Çocuk ve Ergen Ruh Sağlığı', 2, 0, 0], ['Göz Hastalıkları', 2, 0, 0], ['Aile Hekimliği', 1, 0, 0], ['Kulak Burun Boğaz', 1, 0, 0]],
       att: { t: [0, 0], p: [0, 0] },
-      summary: 'Diyabet acilleri, tiroid hastalıkları ve metabolik bozukluklar.',
-      teacher: 'Doç. Dr. Leyla Şahin',
+      summary: 'Merkezi ve periferik sinir sistemi, duyular, davranış bilimleri. Beceriler: koma pozisyonu, hava yolundan yabancı cisim çıkarma, dış kanama kontrolü. Entegre oturum: yüz felci.',
+      goals: ['Merkezi ve periferik sinir sisteminin anatomisini açıklar.', 'Sinirsel iletimi ve biyopotansiyelleri açıklar.', 'Duyusal ve motor sistemlerin işleyişini açıklar.', 'Öğrenme, bellek ve bilişsel işlevlerin temelini açıklar.', 'İletişimin ve psikolojinin temel kavramlarını açıklar.', 'Bir hastalık örneği (yüz felci) üzerinden temel bilimleri ilişkilendirir.', 'Koma pozisyonu verir.', 'Hava yolundaki yabancı cismi uzaklaştırır ve dış kanamayı durdurur.'],
       sections: [
-        { title: '1. Hafta · Diyabet acilleri', items: [
-          { id: 'end-r1', type: 'okuma', title: 'Diyabetik ketoasidoz ve hipoglisemi', mins: 12, body: [
-            'Diyabetik ketoasidoz üçlüsü: hiperglisemi, ketonemi/ketonüri ve metabolik asidoz. Tetikleyiciler: insülin eksikliği (doz atlama), enfeksiyon, yeni tanı tip 1 diyabet.',
-            'Hipoglisemi genellikle kan şekerinin 70 mg/dL altına inmesidir. Whipple üçlüsü: düşük kan şekeri, uyumlu belirtiler ve glukoz verilince düzelme.',
-            'Sülfonilüre kullanan, böbrek fonksiyonu bozuk yaşlı hastalar uzamış hipoglisemi açısından risk altındadır.'
+        { title: '1. Hafta · Nöron ve sinaptik iletim', items: [
+          { id: 'k4-r1', type: 'okuma', title: 'Aksiyon potansiyeli', mins: 10, body: [
+            'Nöronun dinlenim zar potansiyeli yaklaşık –70 mV’tur; Na⁺/K⁺-ATPaz ve K⁺ sızıntı kanallarıyla korunur.',
+            'Eşik aşılınca voltaj kapılı Na⁺ kanalları açılır (depolarizasyon), ardından K⁺ kanalları açılarak repolarizasyon olur.',
+            'Miyelinli liflerde iletim Ranvier boğumları arasında sıçrayarak (saltatorik) ve daha hızlı gerçekleşir.'
           ] },
-          { id: 'end-c1', type: 'vaka', title: 'Sanal hasta: Poliüri ve kilo kaybı (19 yaş)', mins: 15, vaka: 'poliuri', due: day(68) },
-          { id: 'end-q1', type: 'quiz', title: 'Kısa sınav: Endokrin aciller', mins: 6, quiz: 'q-endokrin', due: day(72) }
+          { id: 'k4-c1', type: 'vaka', title: 'Sanal hasta: Baş ağrısı (migren)', mins: 15, dx: 'migren' },
+          { id: 'k4-q1', type: 'quiz', title: 'Kısa sınav: Sinir sistemi', mins: 6, quiz: 'q-mss' }
+        ] }
+      ] },
+    { id: 'ib', title: 'İletişim Becerileri Dikey Koridoru', short: 'İB', term: 'Dönem 1 · Yıl boyu süren program', kind: 'boylamsal', state: 'now', color: 'green', icon: 'steth',
+      coordinator: 'Program tanıtımı: Prof. Dr. Mukaddes Kalyoncu', teacher: 'Prof. Dr. Mukaddes Kalyoncu',
+      disciplines: [], att: null,
+      summary: 'Hekim–hasta iletişimi ve görüşmenin temelleri. A-01…A-04 oturumları kurullara yayılmıştır; sanal hasta görüşmeleri bu programın pratiğidir.',
+      goals: ['Etkili iletişimin temel öğelerini açıklar.', 'Görüşmeyi kendini tanıtarak ve açık uçlu soruyla başlatır.', 'Etkin dinleme ve empati gösterir.'],
+      sections: [
+        { title: 'A-01 / A-02 · Görüşmenin temelleri', items: [
+          { id: 'ib-r1', type: 'okuma', title: 'Hasta görüşmesinin bölümleri', mins: 10, body: [
+            'Görüşmeye kendini tanıtarak ve hastanın adını sorarak başla; ardından açık uçlu bir soru sor (“Sizi buraya getiren nedir?”).',
+            'Standart öykü: kimlik bilgileri, başvuru yakınması, şimdiki hastalık öyküsü, özgeçmiş, soygeçmiş, sosyal öykü ve sistemlerin sorgulanması.',
+            'Hastanın sözünü kesme, anlattığını kendi cümlelerinle özetleyerek doğru anladığını teyit et.'
+          ] },
+          { id: 'ib-q1', type: 'quiz', title: 'Kısa sınav: Görüşme teknikleri', mins: 6, quiz: 'q-anamnez' }
+        ] },
+        { title: 'A-03 / A-04 · Sanal hasta ile görüşme pratiği', items: [
+          { id: 'ib-c1', type: 'vaka', title: 'Sanal hasta: Rastgele hasta ile görüşme 1', mins: 20, vaka: '', due: at('2027-01-06', 15, 0) },
+          { id: 'ib-c2', type: 'vaka', title: 'Sanal hasta: Rastgele hasta ile görüşme 2', mins: 20, vaka: '' }
+        ] }
+      ] },
+    { id: 'hb', title: 'Temel Hekimlik Becerileri', short: 'HB', term: 'Dönem 1 · Kurullara yayılan beceri uygulamaları', kind: 'boylamsal', state: 'now', color: 'accent', icon: 'task',
+      coordinator: 'Hekimlik Becerileri Uygulama Laboratuvarı (B1)', teacher: 'Beceri laboratuvarı eğitmenleri',
+      disciplines: [], att: null,
+      summary: 'El yıkama, genel durum ve bilinç değerlendirme, steril eldiven, temel yaşam desteği, koma pozisyonu ve ilk yardım becerileri. Uygulamalar beceri karnesine işlenir.',
+      goals: ['El yıkama ve steril eldiven giyme adımlarını uygular.', 'Genel durum, bilinç ve vital bulguları değerlendirir.', 'Erişkinde temel yaşam desteği uygular.', 'Koma pozisyonu verir.'],
+      sections: [
+        { title: 'Beceri rehberleri', items: [
+          { id: 'hb-r1', type: 'okuma', title: 'Vital bulgular: normal değerler', mins: 8, body: [
+            'Erişkinde normal değerler: nabız 60–100/dk, solunum sayısı 12–20/dk, kan basıncı 120/80 mmHg’nin altı ideal, vücut sıcaklığı (aksiller) 36–37 °C, SpO₂ %95 ve üzeri.',
+            'Nabız sayılırken ritim ve dolgunluk da değerlendirilir; solunum sayısı hastaya fark ettirilmeden sayılır.'
+          ] },
+          { id: 'hb-r2', type: 'okuma', title: 'Steril eldiven giyme adımları', mins: 6, body: [
+            'Eller yıkanıp kurulanır; eldiven paketi temiz, kuru bir yüzeyde dış ambalajına dokunularak açılır.',
+            'İlk eldiven yalnızca içe kıvrılmış manşetinden tutularak giyilir; ikinci eldiven, eldivenli parmaklar manşetin altına sokularak giyilir.',
+            'Eldivenli eller bel hizasının üzerinde ve görüş alanında tutulur; steril olmayan bir yüzeye dokunulursa eldiven değiştirilir.'
+          ] }
         ] }
       ] }
   ];
 
+  // Seçmeli dersler (program). mine: öğrencinin seçtiği dersler (örnek)
+  var ELECTIVES = [
+    { code: 'TIP1017', title: 'Nefes Farkındalığı', from: '2026-10-07', to: '2026-11-18', chair: 'Prof. Dr. Bahanur Çekiç', dept: 'Anesteziyoloji ve Reanimasyon' },
+    { code: 'TIP1019', title: 'Tıp Tarihindeki Salgın Hastalıklar', from: '2026-10-07', to: '2026-11-04', chair: 'Dr. Öğr. Üyesi Fevziye Başkan', dept: 'Çocuk Sağlığı ve Hastalıkları', where: 'B3 dersliği', mine: true },
+    { code: 'TIP1021', title: 'Bilimin Felsefesi', from: '2026-10-07', to: '2026-11-04', chair: 'Prof. Dr. Celal Kurtuluş Buruk', dept: 'Tıbbi Mikrobiyoloji', where: 'Amfi 3' },
+    { code: 'TIP1001', title: 'Etkili Sunum Teknikleri ve PowerPoint', from: '2026-11-18', to: '2026-12-02', chair: 'Doç. Dr. Elif Ateş', dept: 'Aile Hekimliği', where: 'Amfi 2', mine: true },
+    { code: 'TIP1057', title: 'Drama', from: '2026-11-18', to: '2026-12-16', chair: 'Öğr. Gör. Dr. Yasemin Türk', dept: 'Dekanlık', where: 'O3 dersliği' },
+    { code: 'TIP1025', title: 'Kahve Tarihi ve Kültürü', from: '2027-02-24', to: '2027-03-31', chair: 'Prof. Dr. Mukaddes Kalyoncu', dept: '' },
+    { code: 'TIP1029', title: 'Pulların Dünyasına Yolculuk', from: '2027-02-24', to: '2027-03-24', chair: 'Prof. Dr. Ersin Yarış', dept: '' },
+    { code: 'TIP1033', title: 'Eleştirel Film Okumaları: Sinema ve Etik', from: '2027-02-24', to: '2027-03-24', chair: 'Doç. Dr. Şükrü Keleş', dept: '' },
+    { code: 'TIP1027', title: 'Kök Hücre', from: '2027-04-14', to: '2027-05-12', chair: 'Prof. Dr. Yavuz Tekelioğlu', dept: 'Histoloji ve Embriyoloji', where: 'O2 dersliği', mine: true },
+    { code: 'TIP1053', title: 'Web Tasarımı', from: '2027-04-14', to: '2027-05-12', chair: 'Doç. Dr. Burçin Kurt', dept: 'Biyoistatistik ve Tıp Bilişimi', where: 'Bilgisayar salonu' }
+  ];
+
   var QUIZZES = {
-    'q-aks': { title: 'Akut koroner sendrom', pass: 60, questions: [
-      { q: 'STEMI tanısı için EKG’de hangisi aranır?', o: ['Tek derivasyonda T negatifliği', 'Ardışık iki derivasyonda ST yükselmesi', 'Sinüs taşikardisi', 'Sağ dal bloğu'], a: 1, e: 'Ardışık iki derivasyonda anlamlı ST yükselmesi (ya da yeni sol dal bloğu) STEMI lehinedir.' },
-      { q: 'Kontrendikasyon yoksa AKS şüphesinde ilk verilecek antiagregan hangisidir?', o: ['Klopidogrel 600 mg', 'Aspirin 150–300 mg çiğnenerek', 'Heparin', 'Parasetamol'], a: 1, e: 'Aspirin çiğnenerek verilir; hızlı emilir ve mortaliteyi azaltır.' },
-      { q: 'Yüksek duyarlıklı troponin miyokard hasarından ne kadar sonra yükselmeye başlar?', o: ['10 dakika', '3–6 saat', '24 saat', '3 gün'], a: 1, e: 'İlk ölçüm normalse belirtilere göre seri ölçüm gerekir.' },
-      { q: 'Aşağıdakilerden hangisi tipik anjinanın özelliği DEĞİLDİR?', o: ['Retrosternal baskı', 'Eforla ortaya çıkma', 'Nitratla geçme', 'Derin nefesle artma'], a: 3, e: 'Nefesle artan (plevritik) ağrı perikardit, pnömoni veya pulmoner emboliyi düşündürür.' },
-      { q: 'AKS hastasında oksijen ne zaman verilmelidir?', o: ['Her hastaya rutin olarak', 'SpO₂ %90’ın altındaysa', 'Hiçbir zaman', 'Yalnızca taburculukta'], a: 1, e: 'Normoksik hastada rutin oksijen yarar sağlamaz.' }
+    'q-hucre': { title: 'Hücre ve biyomoleküller', pass: 60, questions: [
+      { q: 'ATP’nin büyük kısmı hücrenin hangi organelinde üretilir?', o: ['Golgi aygıtı', 'Mitokondri', 'Lizozom', 'Granülsüz endoplazmik retikulum'], a: 1, e: 'Oksidatif fosforilasyon iç mitokondri zarında gerçekleşir.' },
+      { q: 'Kanın başlıca tampon sistemi hangisidir?', o: ['Fosfat tamponu', 'Bikarbonat tamponu', 'Hemoglobin dışı proteinler', 'Amonyum tamponu'], a: 1, e: 'Ekstraselüler sıvıda en önemli tampon bikarbonat/karbonik asit sistemidir.' },
+      { q: 'Kistik fibrozda bozuk olan protein hangisidir?', o: ['Na⁺/K⁺-ATPaz', 'CFTR klor kanalı', 'Akuaporin', 'Glukoz taşıyıcısı GLUT4'], a: 1, e: 'CFTR geni mutasyonu klor kanalının işlevini bozar.' },
+      { q: 'Enzimin Km değeri neyi gösterir?', o: ['Maksimum hızı', 'Maksimum hızın yarısına ulaşıldığı substrat derişimini', 'Enzim miktarını', 'Aktivasyon enerjisini'], a: 1, e: 'Km küçükse enzimin substrata ilgisi yüksektir.' },
+      { q: 'Proteinleri paketleyip hücre içi ve dışı hedeflere yönlendiren organel hangisidir?', o: ['Golgi aygıtı', 'Çekirdekçik', 'Peroksizom', 'Sentriyol'], a: 0, e: 'Golgi aygıtı proteinleri işler, paketler ve yönlendirir.' }
     ] },
-    'q-anamnez': { title: 'Anamnez teknikleri', pass: 60, questions: [
-      { q: 'SOCRATES kısaltmasında “R” neyi ifade eder?', o: ['Risk faktörleri', 'Yayılım', 'Tekrarlama', 'Tedaviye yanıt'], a: 1, e: 'R = Radiation, ağrının yayılımı.' },
-      { q: 'Günde 1 paket sigarayı 20 yıldır içen hastanın öyküsü kaç paket-yıldır?', o: ['10', '20', '40', '1'], a: 1, e: '1 paket × 20 yıl = 20 paket-yıl.' },
+    'q-metabolizma': { title: 'Hücre metabolizması', pass: 60, questions: [
+      { q: 'Glikolizin hız kısıtlayıcı enzimi hangisidir?', o: ['Heksokinaz', 'Fosfofruktokinaz-1', 'Piruvat kinaz', 'Aldolaz'], a: 1, e: 'PFK-1, fruktoz-2,6-bisfosfat ve AMP ile uyarılır, ATP ve sitratla baskılanır.' },
+      { q: 'Glikojen yıkımını uyaran hormon hangisidir?', o: ['İnsülin', 'Glukagon', 'Aldosteron', 'Oksitosin'], a: 1, e: 'Glukagon (ve adrenalin) glikojen fosforilazı aktive eder.' },
+      { q: 'Üre döngüsü başlıca hangi organda gerçekleşir?', o: ['Böbrek', 'Karaciğer', 'Kas', 'Beyin'], a: 1, e: 'Amonyak karaciğerde üre döngüsüyle üreye dönüştürülür.' },
+      { q: 'ΔG’si negatif olan bir tepkime için hangisi doğrudur?', o: ['Endergoniktir', 'Kendiliğinden yürüyebilir', 'Enerji gerektirir', 'Asla gerçekleşmez'], a: 1, e: 'ΔG < 0 olan tepkimeler ekzergoniktir; hızını ise enzimler belirler.' },
+      { q: 'Uzamış açlıkta beynin kullandığı başlıca alternatif yakıt hangisidir?', o: ['Yağ asitleri', 'Keton cisimleri', 'Laktat', 'Gliserol'], a: 1, e: 'Uzamış açlıkta beyin enerjisinin önemli kısmını keton cisimlerinden sağlar.' }
+    ] },
+    'q-genetik': { title: 'Genetik ve biyoistatistik', pass: 60, questions: [
+      { q: 'Otozomal dominant kalıtımda heterozigot bir ebeveynin çocuğunun hastalığı alma olasılığı nedir?', o: ['%25', '%50', '%75', '%100'], a: 1, e: 'Her gebelikte olasılık %50’dir.' },
+      { q: 'Hangisi bir bitiş (stop) kodonudur?', o: ['AUG', 'UAA', 'GCA', 'UUU'], a: 1, e: 'UAA, UAG ve UGA bitiş kodonlarıdır; AUG başlangıç kodonudur.' },
+      { q: 'Gerçekte fark yokken H₀’ın reddedilmesi hangi hatadır?', o: ['I. tip hata', 'II. tip hata', 'Örnekleme hatası', 'Ölçüm hatası'], a: 0, e: 'I. tip hata olasılığı α ile gösterilir; genellikle 0,05 alınır.' },
+      { q: 'Kategorik iki değişken arasındaki ilişkiyi sınamak için en uygun test hangisidir?', o: ['Bağımsız gruplarda t testi', 'Ki-kare testi', 'Pearson korelasyonu', 'Eşleştirilmiş t testi'], a: 1, e: 'Kategorik veriler çapraz tabloda ki-kare testiyle karşılaştırılır.' },
+      { q: 'Organogenezin gerçekleştiği ve teratojenlere en duyarlı dönem hangisidir?', o: ['1.–2. haftalar', '3.–8. haftalar', '9.–20. haftalar', 'Son trimester'], a: 1, e: 'Embriyonik dönem (3.–8. haftalar) organ taslaklarının oluştuğu dönemdir.' }
+    ] },
+    'q-ilkyardim': { title: 'İlk yardım ve vital bulgular', pass: 60, questions: [
+      { q: 'İlk yardımda ilk adım hangisidir?', o: ['Hastayı hemen taşımak', 'Olay yerinin ve kendinin güvenliğini sağlamak', 'Su içirmek', 'Kalp masajına başlamak'], a: 1, e: 'Önce güvenlik sağlanır, ardından hasta değerlendirilir ve 112 aranır.' },
+      { q: 'Bilinci kapalı, solunumu normal olan hastaya hangi pozisyon verilir?', o: ['Sırtüstü, bacaklar yukarıda', 'Koma (derlenme) pozisyonu', 'Yarı oturur pozisyon', 'Yüzüstü'], a: 1, e: 'Koma pozisyonu hava yolunu açık tutar ve aspirasyonu önler.' },
+      { q: 'Erişkinde normal istirahat solunum sayısı hangisidir?', o: ['6–10/dk', '12–20/dk', '24–30/dk', '30–40/dk'], a: 1, e: 'Erişkinde normal solunum sayısı 12–20/dk’dır.' },
+      { q: 'Solunum kontrolü en fazla ne kadar sürmelidir?', o: ['10 saniye', '30 saniye', '1 dakika', '2 dakika'], a: 0, e: 'Bak–dinle–hisset 10 saniyeyi geçmemelidir.' }
+    ] },
+    'q-doku': { title: 'Doku ve kas-iskelet', pass: 60, questions: [
+      { q: 'Hangisi dört temel dokudan biri DEĞİLDİR?', o: ['Epitel doku', 'Bağ doku', 'Kan dokusu ayrı bir temel dokudur', 'Sinir dokusu'], a: 2, e: 'Kan özelleşmiş bir bağ dokusudur; temel dokular epitel, bağ, kas ve sinir dokusudur.' },
+      { q: 'Kas kasılmasını başlatan iyon hangisidir?', o: ['Na⁺', 'Ca²⁺', 'Cl⁻', 'HCO₃⁻'], a: 1, e: 'Sarkoplazmik retikulumdan salınan Ca²⁺ troponine bağlanır.' },
+      { q: 'Epitel dokunun özelliği hangisidir?', o: ['Bol damar içerir', 'Bazal membran üzerine oturur', 'Hücreler arası madde fazladır', 'Kasılabilir'], a: 1, e: 'Epitel damarsızdır ve bazal membran üzerine oturur.' }
+    ] },
+    'q-mss': { title: 'Sinir sistemi', pass: 60, questions: [
+      { q: 'Nöronun dinlenim zar potansiyeli yaklaşık kaçtır?', o: ['+30 mV', '0 mV', '–70 mV', '–120 mV'], a: 2, e: 'Dinlenim zar potansiyeli yaklaşık –70 mV’tur.' },
+      { q: 'Depolarizasyondan sorumlu kanallar hangileridir?', o: ['Voltaj kapılı Na⁺ kanalları', 'K⁺ sızıntı kanalları', 'Cl⁻ kanalları', 'Akuaporinler'], a: 0, e: 'Eşik aşılınca voltaj kapılı Na⁺ kanalları açılır.' },
+      { q: 'Saltatorik iletim hangi yapı sayesinde olur?', o: ['Dendrit', 'Ranvier boğumları', 'Sinaptik yarık', 'Nissl cisimcikleri'], a: 1, e: 'Miyelinli liflerde uyarı boğumdan boğuma sıçrar.' }
+    ] },
+    'q-anamnez': { title: 'Görüşme teknikleri', pass: 60, questions: [
       { q: 'Hangisi açık uçlu bir sorudur?', o: ['Ağrınız sol kolunuza vuruyor mu?', 'Sigara içiyor musunuz?', 'Bize şikâyetinizi anlatır mısınız?', 'Ateşiniz var mı?'], a: 2, e: 'Açık uçlu sorular hastanın kendi anlatımını teşvik eder.' },
-      { q: 'Soygeçmiş neyi sorgular?', o: ['Geçirilmiş ameliyatları', 'Ailedeki hastalıkları', 'Kullanılan ilaçları', 'Mesleki maruziyeti'], a: 1, e: 'Soygeçmiş = aile öyküsü.' }
-    ] },
-    'q-solunum': { title: 'Solunum acilleri', pass: 60, questions: [
-      { q: 'Spontan pnömotoraks en tipik olarak hangi hastada görülür?', o: ['Obez yaşlı kadın', 'Uzun boylu, zayıf, sigara içen genç erkek', 'Gebe kadın', 'Çocuk'], a: 1, e: 'Primer spontan pnömotoraks bu profilde sıktır.' },
-      { q: 'Pulmoner emboli olasılığını değerlendirmede kullanılan klinik skor hangisidir?', o: ['Glasgow', 'Wells', 'APGAR', 'CURB-65'], a: 1, e: 'Wells skoru (ve Cenevre skoru) PE ön test olasılığını belirler.' },
-      { q: 'Astım atağında ilk basamak tedavi hangisidir?', o: ['Kısa etkili beta-2 agonist', 'Antibiyotik', 'Diüretik', 'Beta bloker'], a: 0, e: 'Salbutamol gibi kısa etkili beta-2 agonistler ilk basamaktır.' },
-      { q: 'KOAH tanısını doğrulayan bulgu hangisidir?', o: ['Akciğer grafisinde hiperinflasyon', 'Bronkodilatör sonrası FEV1/FVC < 0,70', 'Balgamda eozinofili', 'Yüksek CRP'], a: 1, e: 'Spirometri ile kalıcı hava yolu obstrüksiyonu gösterilmelidir.' }
-    ] },
-    'q-endokrin': { title: 'Endokrin aciller', pass: 60, questions: [
-      { q: 'Diyabetik ketoasidozun üçlüsünde hangisi YOKTUR?', o: ['Hiperglisemi', 'Ketonemi', 'Metabolik asidoz', 'Metabolik alkaloz'], a: 3, e: 'DKA’da metabolik asidoz vardır.' },
-      { q: 'Whipple üçlüsü hangi durumu tanımlar?', o: ['Hipertiroidi', 'Hipoglisemi', 'Hiperkalemi', 'Addison krizi'], a: 1, e: 'Düşük kan şekeri, uyumlu belirtiler ve glukozla düzelme.' },
-      { q: 'Graves hastalığında beklenen laboratuvar tablosu hangisidir?', o: ['TSH yüksek, sT4 düşük', 'TSH düşük, sT4 yüksek', 'TSH ve sT4 normal', 'TSH yüksek, sT4 yüksek'], a: 1, e: 'Primer hipertiroidide TSH baskılanır, serbest T4 yükselir.' }
+      { q: 'Soygeçmiş neyi sorgular?', o: ['Geçirilmiş ameliyatları', 'Ailedeki hastalıkları', 'Kullanılan ilaçları', 'Mesleki maruziyeti'], a: 1, e: 'Soygeçmiş = aile öyküsü.' },
+      { q: 'Günde 1 paket sigarayı 20 yıldır içen hastanın öyküsü kaç paket-yıldır?', o: ['10', '20', '40', '1'], a: 1, e: '1 paket × 20 yıl = 20 paket-yıl.' },
+      { q: 'Görüşmenin başında ilk yapılması gereken hangisidir?', o: ['Hemen fizik muayeneye geçmek', 'Kendini tanıtıp hastanın adını sormak', 'İlaçlarını sormak', 'Tanıyı söylemek'], a: 1, e: 'Kendini tanıtmak güven ilişkisinin ilk adımıdır.' }
     ] }
   };
 
+  // Oturumlar (program). Yer belirtilmeyenler Amfi 3 (Dönem 1).
+  var A3 = 'Amfi 3 (Dönem 1)', LB = 'Tıbbi Mikrobiyoloji - Biyokimya Laboratuvarı', B1 = 'Hekimlik Becerileri Uygulama Laboratuvarı (B1)';
   var SESSIONS = [
-    { id: 's1', title: 'Vaka tartışması: Akut koroner sendrom', where: 'Amfi 2 · Tıp Eğitimi AD', start: day(0, 13, 30), course: 'kvs' },
-    { id: 's2', title: 'OSCE provası: Kardiyak muayene', where: 'Klinik Beceri Laboratuvarı', start: day(0, 15, 0), course: 'kb' },
-    { id: 's3', title: 'Sanal hasta sınavı – Blok 4', where: 'Çevrim içi · 45 dk', start: day(7, 9, 30), course: 'kvs' },
-    { id: 's4', title: 'PDÖ oturumu: “Gece uyanan Hasan Bey” (1. oturum)', where: 'PDÖ salonu 3 · Grup 7', start: day(1, 10, 0), course: 'kvs' },
-    { id: 's5', title: 'Kardiyoloji pratik: EKG okuma', where: 'Mikroskop/EKG laboratuvarı', start: day(2, 13, 30), course: 'kvs' },
-    { id: 's6', title: 'PDÖ oturumu: “Gece uyanan Hasan Bey” (2. oturum)', where: 'PDÖ salonu 3 · Grup 7', start: day(3, 10, 0), course: 'kvs' },
-    { id: 's7', title: 'Danışman görüşmesi', where: 'Dr. Öğr. Üyesi Murat Demir · Oda 214', start: day(5, 16, 0), course: 'kb' },
-    { id: 's8', title: 'Solunum Sistemi kurulu açılış dersi', where: 'Amfi 1', start: day(21, 8, 30), course: 'sol' }
-  ];
+    ['2026-12-02', 15, 0, 'İletişim Becerileri Programı tanıtımı', A3 + ' · Prof. Dr. Mukaddes Kalyoncu', 'ib'],
+    ['2026-12-16', 15, 0, 'İletişim Becerileri Dikey Koridoru: A-01 / A-02', 'Gruplara göre · 15:00–16:45', 'ib'],
+    ['2026-12-21', 9, 0, 'Biyokimya · Karbonhidrat metabolizmasının düzenlenmesi', A3 + ' · Prof. Dr. Ahmet Alver', 'k2'],
+    ['2026-12-21', 13, 0, 'Tıbbi Biyoloji · Kanser hücresi', A3 + ' · Prof. Dr. Figen Celep Eyüboğlu', 'k2'],
+    ['2026-12-21', 15, 0, 'Biyokimya · Proteinlerin sindirimi', A3 + ' · Prof. Dr. Süleyman Caner Karahan', 'k2'],
+    ['2026-12-22', 8, 0, 'Biyokimya · Glikojen metabolizması', A3 + ' · Prof. Dr. Ahmet Alver', 'k2'],
+    ['2026-12-22', 10, 0, 'Embriyoloji · Gelişmenin 3.–8. haftaları', A3 + ' · Gökçen Kerimoğlu', 'k2'],
+    ['2026-12-22', 13, 0, 'Tıbbi Biyoloji · Kanser genetiği', A3 + ' · Prof. Dr. Figen Celep Eyüboğlu', 'k2'],
+    ['2026-12-22', 15, 0, 'Biyokimya · Aminoasit yıkımı ve üre devri', A3 + ' · Prof. Dr. Süleyman Caner Karahan', 'k2'],
+    ['2026-12-23', 9, 0, 'Entegre oturum: Kilo artışı–fazlalığı (Obezite)', A3 + ' · 09:00–11:45 · Yenilmez, Alver, Toraman, Kurt, Üçüncü', 'k2'],
+    ['2026-12-23', 13, 0, 'Seçmeli ders saati', 'Seçmeli dersin dersliği · 13:00–14:45', 'k2'],
+    ['2026-12-24', 8, 0, 'Lab: Kan proteinlerinin kimyasal çözeltilerle ayrılması', LB + ' · 08:00–11:45', 'k2'],
+    ['2026-12-24', 13, 0, 'Biyokimya · Aminoasit yıkımı', A3, 'k2'],
+    ['2026-12-24', 14, 0, 'Biyokimya · Aminoasit sentezi', A3, 'k2'],
+    ['2026-12-24', 15, 0, 'Tıbbi Biyoloji · Prenatal tanı', A3 + ' · Prof. Dr. Figen Celep Eyüboğlu', 'k2'],
+    ['2026-12-25', 8, 0, 'Biyokimya · Aminoasit sentezi', A3 + ' · 08:00–09:45', 'k2'],
+    ['2026-12-25', 13, 0, 'Lab: Kan proteinlerinin ayrılması (devam)', LB + ' · 13:00–16:45', 'k2'],
+    ['2026-12-28', 10, 0, 'Yabancı Dil', '10:00–11:45', 'k2'],
+    ['2026-12-28', 13, 0, 'Biyokimya · Pürin ve pirimidin sentezi', A3 + ' · Prof. Dr. Hüseyin Yaman', 'k2'],
+    ['2026-12-28', 15, 0, 'Tıbbi Biyoloji · Poligenik ve multifaktöriyel kalıtım', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
+    ['2026-12-29', 10, 0, 'Klinikle erken temas: Kanser', A3 + ' · Prof. Dr. Evren Kara (İç Hastalıkları)', 'k2'],
+    ['2026-12-29', 13, 0, 'Biyokimya · Porfirin sentezi', A3 + ' · Prof. Dr. Hüseyin Yaman', 'k2'],
+    ['2026-12-29', 15, 0, 'Tıbbi Biyoloji · Popülasyon genetiği', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
+    ['2026-12-29', 16, 0, 'Halk Sağlığı · Toplum temelli hekimlik', A3 + ' · Dr. Öğr. Üyesi Melih İmamoğlu', 'k2'],
+    ['2026-12-30', 8, 0, 'Embriyoloji · Fötal dönem', A3 + ' · Gökçen Kerimoğlu', 'k2'],
+    ['2026-12-30', 10, 0, 'Biyokimya · Aminoasit yıkımı', A3, 'k2'],
+    ['2026-12-30', 13, 0, 'Seçmeli ders saati', 'Seçmeli dersin dersliği · 13:00–14:45', 'k2'],
+    ['2026-12-31', 8, 0, 'Lab: Elektroforez ve HPLC', LB + ' · 08:00–11:45', 'k2'],
+    ['2026-12-31', 13, 0, 'Tıbbi Biyoloji · Genetik hastalıkların moleküler mekanizmaları', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
+    ['2027-01-04', 8, 0, 'Tıbbi Biyoloji · Genetik hastalık örnekleri', A3, 'k2'],
+    ['2027-01-04', 10, 0, 'Yabancı Dil', '10:00–11:45', 'k2'],
+    ['2027-01-04', 13, 0, 'Lab: Elektroforez', LB + ' · 13:00–16:45', 'k2'],
+    ['2027-01-05', 9, 0, 'Tıbbi Biyoloji · Genetik hastalık örnekleri', A3, 'k2'],
+    ['2027-01-05', 10, 0, 'Biyokimya · Metabolik yolakların düzenlenmesi', A3 + ' · Prof. Dr. Yüksel Aliyazıcıoğlu', 'k2'],
+    ['2027-01-06', 8, 0, 'Embriyoloji · Embriyo dışı oluşumlar ve doğum defektleri', A3 + ' · Gökçen Kerimoğlu', 'k2'],
+    ['2027-01-06', 10, 0, 'Tıbbi Biyoloji · Rekombinant DNA teknolojisi', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
+    ['2027-01-06', 13, 0, 'Seçmeli ders saati', 'Seçmeli dersin dersliği · 13:00–14:45', 'k2'],
+    ['2027-01-06', 15, 0, 'İletişim Becerileri Dikey Koridoru: A-03 / A-04', 'Gruplara göre · Dr. Öğr. Üyesi Fevziye Başkan, Selcen Abidin', 'ib'],
+    ['2027-01-07', 13, 0, 'Biyokimya · Metabolik yolakların düzenlenmesi', A3, 'k2'],
+    ['2027-01-07', 14, 0, 'Panel: Tüp bebek ve prenatal tanı', A3 + ' · 14:00–16:45 · Güvendağ Güven, Celep Eyüboğlu, Öztürk Okatan', 'k2'],
+    ['2027-01-08', 8, 0, 'Tıbbi Biyoloji · Gen terapisi', A3 + ' · Prof. Dr. Ersan Kalay', 'k2'],
+    ['2027-01-08', 10, 0, 'Biyokimya · Açlık ve toklukta metabolik düzenlenme', A3 + ' · Prof. Dr. Yüksel Aliyazıcıoğlu', 'k2'],
+    ['2027-01-11', 13, 0, 'Yabancı Dil', '13:00–15:45', 'k2'],
+    ['2027-01-11', 16, 0, 'Bağımsız çalışma', '', 'k2'],
+    ['2027-01-12', 8, 0, 'Tıbbi Biyoloji · Gen terapisi', A3, 'k2'],
+    ['2027-01-12', 9, 0, 'Biyokimya · Egzersizde metabolik düzenlenme', A3, 'k2'],
+    ['2027-01-12', 10, 0, 'Bağımsız çalışma', '', 'k2'],
+    ['2027-01-13', 8, 0, 'Bağımsız çalışma (tüm gün)', '08:00–16:45', 'k2'],
+    ['2027-01-14', 13, 0, 'Laboratuvar telafileri', '13:00–16:45', 'k2'],
+    ['2027-02-25', 13, 0, 'PDÖ oturumu (1. oturum)', 'PDÖ salonları · gruplara göre', 'k3'],
+    ['2027-03-03', 9, 0, 'PDÖ oturumu (2. oturum)', 'PDÖ salonları · gruplara göre', 'k3'],
+    ['2027-03-04', 8, 0, 'Beceri: Erişkinde temel yaşam desteği (4–5 Mart)', B1 + ' · gruplara göre', 'hb'],
+    ['2027-04-07', 9, 0, 'Entegre oturum: Osteoartrit', A3, 'k3'],
+    ['2027-04-14', 8, 0, 'Anatomi ve Histoloji pratik sınavı', 'Anatomi ve Histoloji laboratuvarları', 'k3'],
+    ['2027-04-14', 13, 0, 'Seçmeli: Kök Hücre (TIP1027) başlıyor', 'O2 dersliği · Prof. Dr. Yavuz Tekelioğlu', 'k3'],
+    ['2027-05-24', 13, 0, 'Entegre oturum: Yüz felci', A3, 'k4'],
+    ['2027-05-27', 8, 0, 'Beceri: Koma pozisyonu (27–28 Mayıs)', B1 + ' · gruplara göre', 'hb'],
+    ['2027-06-10', 13, 0, 'Klinikle erken temas: Görme bozuklukları', A3, 'k4'],
+    ['2027-06-15', 8, 0, 'Anatomi zilli sınav ve Histoloji laboratuvar sınavı', 'Anatomi ve Histoloji laboratuvarları', 'k4']
+  ].map(function (r, i) { return { id: 's' + (i + 1), start: at(r[0], r[1], r[2]), title: r[3], where: r[4], course: r[5] }; });
 
   var ANNOUNCEMENTS = [
-    { id: 'n1', course: 'kvs', author: 'Doç. Dr. Ayşe Karaman', date: day(-1, 10, 5), title: 'Vaka raporu teslim tarihi', body: 'Göğüs ağrısı vaka raporlarınızı SOAP biçiminde ödev bölümünden teslim edin. Geç teslimde puan kesilir.' },
-    { id: 'n2', course: 'kb', author: 'Dr. Öğr. Üyesi Murat Demir', date: day(-3, 16, 40), title: 'Sanal hasta pratiği açıldı', body: 'Anamnez modülündeki sanal hastalar her açılışta farklı bir hasta getirir. Haftada en az iki görüşme yapmanızı öneriyoruz.' },
-    { id: 'n3', course: 'sol', author: 'Prof. Dr. Selim Aksoy', date: day(-6, 9, 0), title: 'Kurul programı yayımlandı', body: 'Solunum kurulu iki hafta sonra başlıyor. Okuma listesini derse gelmeden inceleyin.' }
+    { id: 'n1', course: 'k2', author: 'Prof. Dr. Ersan Kalay · Kurul başkanı', date: at('2026-12-21', 10, 5), title: 'Kurul sınavı: 15 Ocak, 10:00–11:50', body: 'D1-K2 teorik sınavı 15 Ocak 2027 Cuma 10:00–11:50 arasında yapılacak. Sınav salonları daha sonra açıklanacaktır.' },
+    { id: 'n2', course: 'k2', author: 'Kurul başkan yardımcılığı', date: at('2026-12-18', 16, 40), title: 'Laboratuvar telafileri 14 Ocak’ta', body: 'Kurul laboratuvar telafileri 14 Ocak 13:00–16:45 arasında yapılacak. Telafiye kalan öğrenciler listeyi laboratuvar panosundan kontrol etsin.' },
+    { id: 'n3', course: 'ib', author: 'İletişim Becerileri Dikey Koridoru', date: at('2026-12-17', 9, 0), title: 'A-03 / A-04 oturumları 6 Ocak’ta', body: 'İletişim Becerileri Dikey Koridoru A-03 ve A-04 oturumları 6 Ocak 15:00–16:45 arasında yapılacak. Oturumdan önce sanal hasta ile en az bir görüşme yapmanızı öneriyoruz.' }
   ];
 
-
-  // Geçmiş kurul notları (örnek). Disiplin satırı: [ad, soru, doğru]
+  // Geçmiş kurul notları (örnek sonuç). Disiplin satırı: [ad, soru, doğru]
   var KURUL_HISTORY = [
-    { no: 1, title: 'Enfeksiyon Hastalıkları ve Mikrobiyoloji', date: day(-120, 9, 30), parts: [['Mikrobiyoloji', 30, 24], ['Enfeksiyon Hastalıkları', 24, 17], ['Farmakoloji', 22, 16], ['Patoloji', 16, 11], ['Halk Sağlığı', 8, 6]] },
-    { no: 2, title: 'Hematopoetik ve Lenfatik Sistem', date: day(-80, 9, 30), parts: [['Hematoloji', 30, 21], ['Patoloji', 22, 10], ['Farmakoloji', 20, 14], ['Çocuk Hematolojisi', 14, 10], ['Biyokimya', 14, 10]] },
-    { no: 3, title: 'Gastrointestinal Sistem', date: day(-34, 9, 30), parts: [['Gastroenteroloji', 30, 23], ['Genel Cerrahi', 20, 14], ['Patoloji', 20, 13], ['Farmakoloji', 18, 13], ['Radyoloji', 12, 9]] }
+    { no: 1, title: 'Tıbba Giriş, Hücrenin Temel Yapısı ve Bileşenleri', date: at('2026-11-06', 10, 0), parts: [['Tıbbi Biyokimya', 30, 23], ['Tıbbi Biyoloji', 16, 13], ['Anatomi', 12, 9], ['Tıp Tarihi ve Etik', 10, 8], ['Biyofizik', 10, 6], ['Fizyoloji', 6, 5], ['Göğüs Hastalıkları', 4, 3], ['Diğer anabilim dalları', 12, 9]] }
   ];
   // Örnek yönetmelik: fakülteler kendi değerlerini girer
   var RULES = { pass: 60, baraj: 50, finalMin: 50, kurulWeight: 60, finalWeight: 40, attT: 70, attP: 80 };
 
-  // Beceri karnesi: UÇEP-2020 Temel Hekimlik Uygulamaları (Dönem 3 için örnek hedef sayıları)
+  // Beceri karnesi: Dönem 1 programındaki beceri uygulamaları, UÇEP-2020 Temel Hekimlik Uygulamaları (Tablo 2.4) gruplarıyla
   // Düzey: 1 nasıl yapıldığını bilir · 2 acil durumda kılavuz eşliğinde yapar · 3 karmaşık olmayan durumlarda yapar · 4 karmaşık durumlar dahil yapar
+  // Düzeyler mezuniyet hedefidir; Dönem 1'de beceri simüle ortamda/maket üzerinde kazanılır.
   var LEVELS = { 1: 'Nasıl yapıldığını bilir, açıklar', 2: 'Acil durumda kılavuz eşliğinde yapar', 3: 'Karmaşık olmayan, sık durumlarda yapar', 4: 'Karmaşık durumlar dahil yapar' };
-  // Gruplar UÇEP-2020 Tablo 2.4 kategorileridir (A–E); hedef sayıları Dönem 3 için örnektir.
-  var SKILL_GROUPS = { A: 'A · Öykü alma', B: 'B · Genel ve soruna yönelik fizik muayene', C: 'C · Kayıt tutma, raporlama ve bildirim', D: 'D · Laboratuvar testleri ve ilgili işlemler', E: 'E · Girişimsel ve girişimsel olmayan uygulamalar' };
+  var SKILL_GROUPS = { A: 'A · Öykü alma', B: 'B · Genel ve soruna yönelik fizik muayene', D: 'D · Laboratuvar testleri ve ilgili işlemler', E: 'E · Girişimsel ve girişimsel olmayan uygulamalar' };
   var SKILLS = [
-    { id: 'oyku', cat: 'A', title: 'Genel ve soruna yönelik öykü alabilme', level: 4, target: 10, auto: true },
-    { id: 'fm', cat: 'B', title: 'Genel durum ve vital bulguların değerlendirilmesi', level: 4, target: 10 },
-    { id: 'kvsm', cat: 'B', title: 'Kardiyovasküler sistem muayenesi', level: 4, target: 8 },
-    { id: 'solm', cat: 'B', title: 'Solunum sistemi muayenesi', level: 4, target: 8 },
-    { id: 'batin', cat: 'B', title: 'Batın muayenesi', level: 4, target: 6 },
-    { id: 'noro', cat: 'B', title: 'Nörolojik muayene', level: 3, target: 4 },
-    { id: 'gks', cat: 'B', title: 'Bilinç değerlendirme (Glasgow koma skalası, AVPU)', level: 4, target: 4 },
-    { id: 'dosya', cat: 'C', title: 'Hasta dosyası hazırlayabilme', level: 4, target: 5 },
-    { id: 'epikriz', cat: 'C', title: 'Epikriz hazırlayabilme', level: 4, target: 3 },
-    { id: 'recete', cat: 'C', title: 'Reçete düzenleyebilme', level: 4, target: 3 },
-    { id: 'onam', cat: 'C', title: 'Aydınlatma ve onam alabilme', level: 4, target: 3 },
-    { id: 'ekg', cat: 'D', title: 'EKG çekebilme ve değerlendirebilme', level: 3, target: 5 },
-    { id: 'grafi', cat: 'D', title: 'Direkt radyografileri değerlendirebilme', level: 3, target: 5 },
-    { id: 'glukometre', cat: 'D', title: 'Glukometre ile kan şekeri ölçümü yapabilme', level: 4, target: 3 },
-    { id: 'kb', cat: 'E', title: 'Kan basıncı ölçümü yapabilme', level: 4, target: 10 },
-    { id: 'spo2', cat: 'E', title: 'Puls oksimetre uygulayabilme ve değerlendirebilme', level: 4, target: 3 },
-    { id: 'damar', cat: 'E', title: 'Damar yolu açabilme', level: 3, target: 5 },
-    { id: 'im', cat: 'E', title: 'IM, IV, SC, ID enjeksiyon yapabilme', level: 4, target: 5 },
-    { id: 'sutur', cat: 'E', title: 'Yüzeyel sütür atabilme ve alabilme', level: 4, target: 5 },
-    { id: 'ngs', cat: 'E', title: 'Nazogastrik sonda uygulayabilme', level: 3, target: 2 },
-    { id: 'mesane', cat: 'E', title: 'İdrar sondası takabilme', level: 3, target: 2 },
-    { id: 'tyd', cat: 'E', title: 'Erişkinde temel yaşam desteği uygulayabilme', level: 4, target: 3 },
-    { id: 'balon', cat: 'E', title: 'Balon maske (ambu) kullanabilme', level: 4, target: 3 },
-    { id: 'defib', cat: 'E', title: 'Defibrilasyon uygulayabilme', level: 4, target: 2 }
+    { id: 'oyku', cat: 'A', title: 'Genel ve soruna yönelik öykü alabilme (sanal hasta)', level: 4, target: 4, auto: true, when: 'İletişim Becerileri' },
+    { id: 'fm', cat: 'B', title: 'Genel durum ve vital bulguların değerlendirilmesi', level: 4, target: 2, when: 'K2 · 19–20 Kasım' },
+    { id: 'gks', cat: 'B', title: 'Bilinç değerlendirme', level: 4, target: 1, when: 'K2 · 19–20 Kasım' },
+    { id: 'mikroskop', cat: 'D', title: 'Mikroskop kullanabilme', level: 4, target: 2, when: 'K1 · laboratuvar' },
+    { id: 'elyikama', cat: 'E', title: 'El yıkama', level: 4, target: 1, when: 'K1 · 22–23 Ekim' },
+    { id: 'eldiven', cat: 'E', title: 'Steril eldiven giyebilme', level: 4, target: 1, when: 'K2 · 17–18 Aralık' },
+    { id: 'ilkyardim', cat: 'E', title: 'İlk yardım ilkelerine göre hasta/yaralıyı değerlendirme', level: 4, target: 1, when: 'K2 · 19–24 Kasım' },
+    { id: 'tyd', cat: 'E', title: 'Erişkinde temel yaşam desteği uygulayabilme', level: 4, target: 1, when: 'K3 · 4–5 Mart' },
+    { id: 'atel', cat: 'E', title: 'Atel hazırlayabilme ve uygulayabilme', level: 3, target: 1, when: 'K3' },
+    { id: 'bandaj', cat: 'E', title: 'Bandaj ve turnike uygulayabilme', level: 3, target: 1, when: 'K3' },
+    { id: 'koma', cat: 'E', title: 'Koma (derlenme) pozisyonu verebilme', level: 4, target: 1, when: 'K4 · 27–28 Mayıs' },
+    { id: 'yabanci', cat: 'E', title: 'Hava yolundaki yabancı cismi uzaklaştırabilme', level: 4, target: 1, when: 'K4' },
+    { id: 'kanama', cat: 'E', title: 'Dış kanamayı durdurabilme/sınırlayabilme', level: 4, target: 1, when: 'K4' }
   ];
   SKILLS.forEach(function (k) { k.group = SKILL_GROUPS[k.cat]; });
-  var SETTINGS_PLACES = ['Klinik beceri laboratuvarı (maket)', 'Simüle hasta', 'Hasta başı (gözetim altında)', 'Sanal hasta (AI-SAHA)'];
-  var SUPERVISORS = ['Dr. Öğr. Üyesi Murat Demir', 'Doç. Dr. Ayşe Karaman', 'Uzm. Dr. Kerem Aydın (Acil Tıp)', 'Arş. Gör. Dr. Zeynep Koç'];
+  var SETTINGS_PLACES = [B1, 'Histoloji - Tıbbi Biyoloji Laboratuvarı', 'Simüle ortam / maket', 'Sanal hasta (AI-SAHA)'];
+  var SUPERVISORS = ['Beceri laboratuvarı eğitmeni', 'Acil Tıp AD eğitmeni', 'Laboratuvar sorumlu öğretim üyesi', 'Araştırma görevlisi (beceri laboratuvarı)'];
   var SEED_LOG = [
-    { id: 'L1', skill: 'kb', date: day(-40, 10), place: SETTINGS_PLACES[0], sup: SUPERVISORS[0], status: 'onay' },
-    { id: 'L2', skill: 'kb', date: day(-33, 11), place: SETTINGS_PLACES[1], sup: SUPERVISORS[0], status: 'onay' },
-    { id: 'L3', skill: 'ekg', date: day(-20, 14), place: SETTINGS_PLACES[0], sup: SUPERVISORS[3], status: 'onay' },
-    { id: 'L4', skill: 'damar', date: day(-15, 14), place: SETTINGS_PLACES[0], sup: SUPERVISORS[3], status: 'onay' },
-    { id: 'L5', skill: 'tyd', date: day(-12, 9), place: SETTINGS_PLACES[0], sup: SUPERVISORS[2], status: 'onay' },
-    { id: 'L6', skill: 'fm', date: day(-6, 15), place: SETTINGS_PLACES[1], sup: SUPERVISORS[1], status: 'bekliyor' }
+    { id: 'L1', skill: 'mikroskop', date: at('2026-10-14', 13, 0), place: SETTINGS_PLACES[1], sup: SUPERVISORS[2], status: 'onay' },
+    { id: 'L2', skill: 'elyikama', date: at('2026-10-22', 10, 0), place: SETTINGS_PLACES[0], sup: SUPERVISORS[0], status: 'onay' },
+    { id: 'L3', skill: 'fm', date: at('2026-11-19', 13, 0), place: SETTINGS_PLACES[0], sup: SUPERVISORS[0], status: 'onay' },
+    { id: 'L4', skill: 'gks', date: at('2026-11-20', 13, 0), place: SETTINGS_PLACES[0], sup: SUPERVISORS[0], status: 'onay' },
+    { id: 'L5', skill: 'ilkyardim', date: at('2026-11-24', 10, 0), place: SETTINGS_PLACES[2], sup: SUPERVISORS[1], status: 'onay' },
+    { id: 'L6', skill: 'eldiven', date: at('2026-12-18', 14, 0), place: SETTINGS_PLACES[0], sup: SUPERVISORS[3], status: 'bekliyor' }
   ];
+  // Örnek ilerleme: tamamlanmış birinci kurulun okumaları ve kısa sınavı
+  var SEED_DONE = { 'k1-r1': true, 'k1-r2': true, 'k1-r3': true, 'k2-r1': true, 'k2-r2': true, 'k2-r3': true, 'hb-r1': true };
+  var SEED_QUIZ = { 'q-hucre': [{ date: at('2026-10-30', 20, 10), score: 4, max: 5, ans: [], secs: 312 }], 'q-metabolizma': [{ date: at('2026-12-04', 21, 0), score: 4, max: 5, ans: [], secs: 290 }] };
 
-  var PROFILE = { name: 'Elif Yıldız', no: '2022-10-0457', term: 'Dönem 3', group: 'PDÖ Grup 7 · Klinik beceri grubu B', faculty: 'KTÜ Tıp Fakültesi', advisor: 'Dr. Öğr. Üyesi Murat Demir', advisorDept: 'Tıp Eğitimi Anabilim Dalı' };
+  var PROFILE = { name: 'Elif Yıldız', no: '2026-10-0184', term: 'Dönem 1', group: 'Laboratuvar grubu B · PDÖ grubu 4', faculty: 'KTÜ Tıp Fakültesi', advisor: YEAR.coordinator, advisorDept: 'Dönem 1 sınıf koordinatörü' };
 
   var BADGES = [
     { id: 'ilk-vaka', title: 'İlk vaka', desc: 'İlk sanal hasta görüşmeni tamamla.', test: function (s) { return s.anamnez.length >= 1; } },
@@ -215,12 +376,12 @@
     { id: 'tam-puan', title: 'Tam puan', desc: 'Bir kısa sınavdan %100 al.', test: function (s) { return Object.keys(s.quiz).some(function (k) { return s.quiz[k].some(function (t) { return t.score === t.max; }); }); } },
     { id: 'ilk-odev', title: 'Zamanında teslim', desc: 'Bir ödevi teslim et.', test: function (s) { return Object.keys(s.submissions).length >= 1; } },
     { id: 'karne-ilk', title: 'Beceri karnesi', desc: 'Beceri karnesinde 5 onaylı uygulamaya ulaş.', test: function (s) { return s.log.filter(function (l) { return l.status === 'onay'; }).length >= 5; } },
-    { id: 'tyd', title: 'Hayat kurtaran', desc: 'Temel yaşam desteği hedefini tamamla.', test: function (s) { return skillCount('tyd', s) >= 3; } },
+    { id: 'tyd', title: 'Hayat kurtaran', desc: 'Temel yaşam desteği hedefini tamamla.', test: function (s) { return skillCount('tyd', s) >= 1; } },
     { id: 'kurul', title: 'Kurul tamam', desc: 'Bir dersteki tüm etkinlikleri tamamla.', test: function (s) { return COURSES.some(function (c) { return courseProgress(c, s).pct === 100; }); } }
   ];
 
   // ---------- Kayıt ----------
-  function blank() { return { done: {}, quiz: {}, anamnez: [], submissions: {}, events: [], read: {}, log: SEED_LOG.slice(), messages: [], prefs: { remind: true, quizReview: true } }; }
+  function blank() { return { done: JSON.parse(JSON.stringify(SEED_DONE)), quiz: JSON.parse(JSON.stringify(SEED_QUIZ)), anamnez: [], submissions: {}, events: [], read: {}, log: SEED_LOG.slice(), messages: [], prefs: { remind: true, quizReview: true } }; }
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { var b = blank(); for (var k in b) if (!(k in s)) s[k] = b[k]; return s; } } catch (e) {}
     return blank();
@@ -262,7 +423,7 @@
     var ev = [];
     allItems().forEach(function (x) { if (x.item.due) ev.push({ date: x.item.due, title: x.item.title, kind: 'due', course: x.course, href: itemHref(x.item, x.course), done: isDone(x.item, s) }); });
     SESSIONS.forEach(function (e) { ev.push({ date: e.start, title: e.title, kind: 'session', where: e.where, course: courseById(e.course) }); });
-    COURSES.forEach(function (c) { if (c.exam) ev.push({ date: c.exam, title: c.short + ' ders kurulu sınavı', kind: 'exam', where: 'Merkezi derslik · Çoktan seçmeli', course: c }); if (c.start && c.state !== 'now') ev.push({ date: c.start, title: c.title + ' kurulu başlıyor', kind: 'session', where: 'Amfi 1', course: c }); });
+    COURSES.forEach(function (c) { if (c.exam) ev.push({ date: c.exam, title: c.short + ' teorik sınavı', kind: 'exam', where: (c.examEnd ? 'Bitiş ' + c.examEnd + ' · ' : '') + (c.examWhere || 'Salonlar daha sonra açıklanacak'), course: c }); if (c.start && c.state === 'next') ev.push({ date: c.start, title: c.short + ' kurul tanıtımı: ' + c.title, kind: 'session', where: YEAR.room + ' · ' + c.teacher, course: c }); });
     s.events.forEach(function (e) { ev.push({ date: e.date, title: e.title, kind: 'own', id: e.id, where: e.note }); });
     return ev.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
   }
@@ -273,7 +434,7 @@
       if (s.prefs.remind !== false && e.kind === 'due' && !e.done && d >= 0 && d <= 3) n.push({ id: 'due-' + e.title, title: 'Teslim yaklaşıyor', body: e.title + ' · ' + fmtRel(e.date), href: e.href });
     });
     COURSES.forEach(function (c) { if (!c.att) return; var a = attendance(c); ['t', 'p'].forEach(function (k) { var x = a[k]; if (x.risk) n.push({ id: 'att-' + c.id + k + x.absent, title: 'Devam uyarısı · ' + c.short, body: (k === 't' ? 'Teorik' : 'Pratik') + ' derslerde ' + (x.left <= 0 ? 'devamsızlık sınırına ulaştın.' : 'yalnızca ' + x.left + ' saat devamsızlık hakkın kaldı.'), href: 'notlar.html#devam' }); }); });
-    COURSES.forEach(function (c) { if (c.exam) { var d = (new Date(c.exam) - Date.now()) / 864e5; if (d >= 0 && d <= 21) n.push({ id: 'exam-' + c.id, title: 'Kurul sınavı · ' + c.short, body: c.title + ' kurul sınavı ' + fmtRel(c.exam), href: 'takvim.html' }); } });
+    COURSES.forEach(function (c) { if (c.exam) { var d = (new Date(c.exam) - Date.now()) / 864e5; if (d >= 0 && d <= 30) n.push({ id: 'exam-' + c.id, title: 'Kurul sınavı · ' + c.short, body: c.title + ' kurul sınavı ' + fmtRel(c.exam), href: 'takvim.html' }); } });
     ANNOUNCEMENTS.forEach(function (a) { n.push({ id: a.id, title: 'Duyuru · ' + courseById(a.course).short, body: a.title, href: 'dersler.html?id=' + a.course + '#duyurular' }); });
     BADGES.forEach(function (b) { if (b.test(s)) n.push({ id: 'badge-' + b.id, title: 'Yeni rozet', body: b.title + ': ' + b.desc, href: 'profil.html' }); });
     return n.map(function (x) { x.unread = !s.read[x.id]; return x; });
@@ -288,6 +449,7 @@
   function karneProgress(s) { var d = 0, t = 0; SKILLS.forEach(function (k) { t += k.target; d += Math.min(k.target, skillCount(k.id, s)); }); return { done: d, total: t, pct: Math.round(d / t * 100) }; }
   // Devam: [katılınan, yapılan] ve planlanan toplam saat; kalan devamsızlık hakkı
   function attendance(c) {
+    if (!c.att) { var z = { attended: 0, held: 0, plan: 0, pct: null, limit: 0, absent: 0, allowed: 0, left: 0, risk: false }; return { t: z, p: z }; }
     var tot = { t: 0, p: 0 }; (c.disciplines || []).forEach(function (d) { tot.t += d[1]; tot.p += d[2]; });
     function one(k, lim) {
       var a = c.att[k][0], h = c.att[k][1], plan = tot[k], absent = h - a, allowed = Math.floor(plan * (100 - lim) / 100);
@@ -339,6 +501,10 @@
     task: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    cell: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><circle cx="7.5" cy="8" r=".9"/><circle cx="16.5" cy="15.5" r=".9"/>',
+    dna: '<path d="M7 3c0 6 10 6 10 12s-10 6-10 6"/><path d="M17 3c0 6-10 6-10 12"/><path d="M8.5 6.5h7M8.5 17.5h7M10 12h4"/>',
+    bone: '<path d="M8.5 15.5l7-7"/><path d="M15.5 8.5a2.5 2.5 0 1 1 3-3 2.5 2.5 0 1 1-3 3z"/><path d="M8.5 15.5a2.5 2.5 0 1 1-3 3 2.5 2.5 0 1 1 3-3z"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
   };
   function icon(name, size) { return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[name] || '') + '</svg>'; }
@@ -383,7 +549,7 @@
 
   window.LMS = {
     COURSES: COURSES, QUIZZES: QUIZZES, SESSIONS: SESSIONS, ANNOUNCEMENTS: ANNOUNCEMENTS, BADGES: BADGES, TYPE: TYPE,
-    KURUL_HISTORY: KURUL_HISTORY, RULES: RULES, LEVELS: LEVELS, SKILLS: SKILLS, PLACES: SETTINGS_PLACES, SUPERVISORS: SUPERVISORS, SKILL_GROUPS: SKILL_GROUPS, PROFILE: PROFILE,
+    KURUL_HISTORY: KURUL_HISTORY, ELECTIVES: ELECTIVES, CLASS_GOALS: CLASS_GOALS, YEAR: YEAR, RULES: RULES, LEVELS: LEVELS, SKILLS: SKILLS, PLACES: SETTINGS_PLACES, SUPERVISORS: SUPERVISORS, SKILL_GROUPS: SKILL_GROUPS, PROFILE: PROFILE,
     skillCount: skillCount, skillPending: skillPending, karneProgress: karneProgress, attendance: attendance, kurulScore: kurulScore, kurulAverage: kurulAverage, currentKurul: currentKurul,
     load: load, save: save, update: update, isDone: isDone, courseProgress: courseProgress, bestQuiz: bestQuiz, grades: grades, events: events,
     notifications: notifications, itemHref: itemHref, findItem: findItem, courseById: courseById, allItems: allItems,

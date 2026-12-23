@@ -7,13 +7,13 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=9">
+<meta name="theme-color" content="#F1F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#001727" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=9"></script>
+<script src="lms.js?v=10"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon, R = L.RULES;
@@ -39,7 +39,7 @@
         h.parts.map(function (p) { var pc = Math.round(p[2] / p[1] * 100), low = pc < R.baraj; return '<tr><td>' + E(p[0]) + (low ? ' <span class="pill tag-red">Baraj altı</span>' : '') + '</td><td class="num">' + p[1] + '</td><td class="num">' + p[2] + '</td><td class="num">%' + pc + '</td></tr>'; }).join('') +
         '</tbody></table></div>' + (fails.length ? '<div class="note-box warn-box">' + fails.map(function (f) { return E(f[0]); }).join(', ') + ' disiplininde baraj altında kaldın. Bu disiplinden final sınavında yeniden sorumlusun.</div>' : '') + '</section>';
     }).join('') +
-    '<section class="card pad stack"><div class="head-row"><div class="card-head"><h2>4. Kurul · ' + E(k.title) + '</h2><p>Sınav: ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div><span class="pill">Sınav bekleniyor</span></div></section>';
+    '<section class="card pad stack"><div class="head-row"><div class="card-head"><h2>' + k.no + '. Kurul · ' + E(k.title) + '</h2><p>Sınav: ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div><span class="pill">Sınav bekleniyor</span></div></section>';
 
   // ---- Kısa sınavlar ve ödevler ----
   var g = L.grades(s);

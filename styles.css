@@ -3,25 +3,26 @@
    Cam yalnızca .material sınıfında; kartlarda cam yok. Açık/koyu görünüm sistem ayarını izler. */
 :root{
   color-scheme:light dark;
-  --bg:#F2F3F7;
+  --bg:#F1F4F7;
   --surface:#FFFFFF;
-  --surface-2:#F2F3F7;
+  --surface-2:#F1F4F7;
   --fill:rgba(118,118,128,.12);
   --fill-2:rgba(118,118,128,.18);
   --sep:rgba(60,60,67,.14);
-  --label:#1C1E24;
-  --label-2:#5C6372;
+  --label:#0F1E2B;
+  --label-2:#4F6A80;
   --label-3:rgba(60,60,67,.32);
-  --accent:#2F62E0;          /* dolu buton zemini · beyaz yazı 5.3:1 */
-  --accent-text:#2F62E0;     /* beyaz üzerinde 5.3:1 */
-  --accent-soft:#E8EEFC;
-  --red:#D70015;--red-soft:#FDE8EA;
+  --accent:#00426A;          /* KTÜ lacivert · beyaz yazı 10.6:1 */
+  --accent-text:#00426A;     /* beyaz üzerinde 10.6:1 */
+  --ktu-navy:#00426A;--ktu-red:#A12123;--ktu-teal:#1EAFC7;--ktu-night:#001727;
+  --accent-soft:#E2ECF3;
+  --red:#A12123;--red-soft:#F7E7E7;
   --green:#1F7A38;--green-soft:#E3F4E8;
   --orange:#C2410C;--orange-soft:#FDEDE3;
-  --purple:#6B3FD4;--purple-soft:#EFE9FD;
+  --purple:#0A6F80;--purple-soft:#DFF3F6;   /* KTÜ turkuaz (metin tonu 5.8:1) */
   --mat:rgba(255,255,255,.72);
   --mat-edge:rgba(255,255,255,.7);
-  --mat-shadow:0 10px 36px rgba(20,32,80,.12);
+  --mat-shadow:0 10px 36px rgba(0,40,70,.12);
   --bubble-pt:#E9E9EB;
   --r-card:22px;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -33,26 +34,26 @@
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#000000;
-    --surface:#1C1C1E;
-    --surface-2:#2C2C2E;
+    --bg:#001727;
+    --surface:#0A2436;
+    --surface-2:#12304A;
     --fill:rgba(118,118,128,.24);
     --fill-2:rgba(118,118,128,.32);
     --sep:rgba(84,84,88,.6);
-    --label:#F5F5F7;
-    --label-2:#A1A1A8;
+    --label:#F2F6F9;
+    --label-2:#9FB3C4;
     --label-3:rgba(235,235,245,.3);
-    --accent:#2F62E0;
-    --accent-text:#7EA2FF;
-    --accent-soft:rgba(94,139,255,.18);
-    --red:#FF6B6B;--red-soft:rgba(255,69,58,.18);
+    --accent:#0E5A88;
+    --accent-text:#7FC3E8;
+    --accent-soft:rgba(30,175,199,.16);
+    --red:#FF7A7A;--red-soft:rgba(161,33,35,.32);
     --green:#4ADE80;--green-soft:rgba(48,209,88,.16);
     --orange:#FF9F5A;--orange-soft:rgba(255,159,10,.16);
-    --purple:#C4A8FF;--purple-soft:rgba(191,90,242,.18);
-    --mat:rgba(30,30,32,.68);
+    --purple:#5CCDE0;--purple-soft:rgba(30,175,199,.18);
+    --mat:rgba(6,30,48,.7);
     --mat-edge:rgba(255,255,255,.1);
     --mat-shadow:0 10px 36px rgba(0,0,0,.5);
-    --bubble-pt:#2C2C2E;
+    --bubble-pt:#12304A;
   }
 }
 @media (prefers-contrast:more){
@@ -68,8 +69,8 @@ html,body{margin:0}
 body{font-family:var(--font);font-size:1.0625rem;line-height:1.41;color:var(--label);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
 /* İçerik katmanı rengi: camın yansıtacağı yumuşak marka tonu (yalnızca arka planda) */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(60vw 40vh at 8% -6%,rgba(47,98,224,.16),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(140,92,246,.12),transparent 70%)}
-@media (prefers-color-scheme:dark){body::before{background:radial-gradient(60vw 40vh at 8% -6%,rgba(47,98,224,.28),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(140,92,246,.2),transparent 70%)}}
+  background:radial-gradient(60vw 40vh at 8% -6%,rgba(0,66,106,.14),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(30,175,199,.12),transparent 70%)}
+@media (prefers-color-scheme:dark){body::before{background:radial-gradient(60vw 40vh at 8% -6%,rgba(0,66,106,.5),transparent 70%),radial-gradient(50vw 36vh at 96% 0%,rgba(30,175,199,.14),transparent 70%)}}
 a{color:var(--accent-text);text-decoration:none}
 button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
@@ -111,7 +112,8 @@ h1,h2,h3,p{margin:0}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 8px 18px}
 .brand-mark{width:40px;height:40px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
 .brand-name{font-size:1.0625rem;font-weight:700;letter-spacing:-.01em}
-.brand-sub{font-size:.8125rem;color:var(--label-2)}
+.brand-sub{font-size:.8125rem;color:var(--label-2);border-left:2px solid var(--ktu-red);padding-left:6px}
+@media (prefers-color-scheme:dark){.brand-sub{border-left-color:#FF7A7A}}
 .nav{display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:14px;color:var(--label);font-size:1.0625rem;min-height:44px}
 .nav svg{flex:none;color:var(--accent-text)}
 .nav .grow{flex:1}
@@ -139,23 +141,23 @@ h1,h2,h3,p{margin:0}
 .row{display:flex;flex-wrap:wrap;gap:16px}
 
 /* Vaka kartı: imza öğe, marka rengi içerik katmanında */
-.hero{flex:2 1 560px;border-radius:28px;padding:24px;background:linear-gradient(145deg,#2F62E0,#1E3FA8);color:#fff;display:flex;flex-wrap:wrap;gap:20px}
+.hero{flex:2 1 560px;border-radius:28px;padding:24px;background:linear-gradient(145deg,#00426A 0%,#002A45 60%,#001727 100%);border-left:6px solid var(--ktu-teal);color:#fff;display:flex;flex-wrap:wrap;gap:20px}
 .hero-info{flex:1 1 300px;display:flex;flex-direction:column;gap:14px}
-.hero-tag{align-self:flex-start;background:rgba(6,16,60,.32);color:#fff}
-.hero-tag i{width:8px;height:8px;border-radius:50%;background:#FFB48F}
+.hero-tag{align-self:flex-start;background:rgba(0,23,39,.45);color:#fff}
+.hero-tag i{width:8px;height:8px;border-radius:50%;background:var(--ktu-teal)}
 .hero h2{font-size:1.75rem;font-weight:700;line-height:1.22;letter-spacing:-.01em}
 .hero-desc{font-size:1.0625rem;line-height:1.45;color:#fff;opacity:.92}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:.8125rem;font-weight:600;list-style:none;padding:0;margin:0}
 .steps li::before{content:"";display:block;height:4px;border-radius:2px;background:#fff;margin-bottom:8px}
-.steps li.now::before{background:#FFB48F}
+.steps li.now::before{background:var(--ktu-teal)}
 .steps li.todo{color:rgba(255,255,255,.9);font-weight:500}
 .steps li.todo::before{background:rgba(255,255,255,.3)}
 .goals{display:flex;flex-wrap:wrap;gap:8px;font-size:.8125rem;font-weight:500}
 .goals strong{width:100%;font-weight:600}
-.goals span,.goals a span{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(6,16,60,.3)}
+.goals span,.goals a span{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(0,23,39,.42)}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
-.btn-white{background:#fff;color:#1E3FA8}
-.btn-ghost{background:rgba(6,16,60,.3);color:#fff}
+.btn-white{background:#fff;color:#00426A}
+.btn-ghost{background:rgba(0,23,39,.42);color:#fff}
 .monitor{flex:1 1 260px;max-width:360px;border-radius:22px;padding:16px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
 .monitor-head{display:flex;align-items:center;justify-content:space-between;font-size:.9375rem;font-weight:600}
 .live{background:#fff;color:#B42318}
@@ -412,3 +414,6 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.36)}
 a.insight.ann{color:inherit;text-decoration:none;border-radius:12px}
 a.insight.ann:hover b{color:var(--accent-text)}
 .ann-mk{background:var(--accent-soft);color:var(--accent-text)}
+/* Kurul/sınıf çıktıları listesi */
+.goal-list{margin:6px 0 0;padding-left:1.5em;display:flex;flex-direction:column;gap:6px;font-size:.9375rem;line-height:1.45}
+.goal-list li::marker{color:var(--accent-text);font-weight:600}

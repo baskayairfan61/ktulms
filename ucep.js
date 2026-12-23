@@ -15,8 +15,8 @@
 
   // Sistem → ders kurulu (lms.js COURSES id)
   var SYSTEMS = [
-    ['dolasim', 'Dolaşım', 'kvs'], ['solunum', 'Solunum', 'sol'], ['sindirim', 'Sindirim', null], ['sinir', 'Sinir sistemi', null],
-    ['endokrin', 'Endokrin ve metabolizma', 'end'], ['uriner', 'Böbrek ve üriner sistem', null], ['ureme', 'Kadın sağlığı ve üreme', null],
+    ['dolasim', 'Dolaşım', null], ['solunum', 'Solunum', null], ['sindirim', 'Sindirim', null], ['sinir', 'Sinir sistemi', 'k4'],
+    ['endokrin', 'Endokrin ve metabolizma', 'k2'], ['uriner', 'Böbrek ve üriner sistem', null], ['ureme', 'Kadın sağlığı ve üreme', null],
     ['kan', 'Kan ve bağışıklık', null], ['deri', 'Deri ve enfeksiyon', null], ['ruh', 'Ruh sağlığı', null]
   ];
 

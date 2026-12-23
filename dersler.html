@@ -7,14 +7,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=9">
+<meta name="theme-color" content="#F1F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#001727" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="app"><main class="main" id="main"></main></div>
-<script src="lms.js?v=9"></script>
-<script src="ucep.js?v=9"></script>
+<script src="lms.js?v=10"></script>
+<script src="ucep.js?v=10"></script>
 <script>
 (function () {
   var L = LMS, E = L.esc, I = L.icon;
@@ -26,7 +26,7 @@
 
   function card(c, s) {
     var p = L.courseProgress(c, s);
-    var when = c.state === 'now' ? (c.exam ? 'Kurul sınavı: ' + L.fmtDate(c.exam, { day: 'numeric', month: 'long' }) : 'Yıl boyu sürer') : 'Başlangıç: ' + L.fmtDate(c.start, { day: 'numeric', month: 'long' });
+    var when = c.state === 'done' ? 'Tamamlandı' : c.state === 'now' ? (c.exam ? 'Teorik sınav: ' + L.fmtDate(c.exam, { day: 'numeric', month: 'long' }) : 'Yıl boyu sürer') : 'Başlangıç: ' + L.fmtDate(c.start, { day: 'numeric', month: 'long' });
     return '<a class="course card" href="dersler.html?id=' + c.id + '">' +
       '<div class="course-top"><span class="li-ic c-' + c.color + '">' + I(c.icon, 24) + '</span><div class="li-body"><span>' + E(c.term) + '</span><h2>' + E(c.title) + '</h2></div></div>' +
       '<p class="muted">' + E(c.coordinator) + '</p>' +
@@ -41,13 +41,34 @@
     var k = L.currentKurul(), days = k ? Math.ceil((new Date(k.exam) - Date.now()) / 864e5) : null;
     main.innerHTML =
       '<header class="page-head"><div><h1>Ders kurulları</h1><p>' + E(L.PROFILE.faculty) + ' · ' + E(L.PROFILE.term) + ' · 2026–2027 eğitim-öğretim yılı</p></div></header>' +
-      (k ? '<div class="note-box"><b>' + E(k.title) + ' kurulundasın.</b> Kurul sınavına ' + days + ' gün var. Sınav ' + L.fmtDate(k.exam) + ' ' + L.fmtTime(k.exam) + '’da, ' + k.disciplines.reduce(function (a, d) { return a + d[3]; }, 0) + ' soruluk çoktan seçmeli sınav olarak yapılacak.</div>' : '') +
+      (k ? '<div class="note-box"><b>' + E(k.code + ' ' + k.title) + ' kurulundasın.</b> Teorik sınava ' + days + ' gün var: ' + L.fmtDate(k.exam) + ', ' + L.fmtTime(k.exam) + (k.examEnd ? '–' + k.examEnd : '') + '. ' + E(k.examWhere || '') + '.</div>' : '') +
       '<h2 class="sec-title">Devam eden</h2><div class="grid">' + now.map(function (c) { return card(c, s); }).join('') + '</div>' +
       '<h2 class="sec-title">Yaklaşan kurullar</h2><div class="grid">' + next.map(function (c) { return card(c, s); }).join('') + '</div>' +
       '<h2 class="sec-title">Tamamlanan kurullar</h2><ul class="list group">' + L.KURUL_HISTORY.map(function (h) {
         var sc = L.kurulScore(h), ok = sc >= L.RULES.pass;
-        return '<li><a class="li" href="notlar.html#kurul"><span class="li-ic c-' + (ok ? 'green' : 'orange') + '">' + I('check') + '</span><span class="li-body"><b>' + h.no + '. Kurul · ' + E(h.title) + '</b><span>Sınav: ' + L.fmtDate(h.date, { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></span><span class="pill ' + (ok ? 'tag-green' : 'tag-orange') + '">' + String(sc).replace('.', ',') + '</span>' + I('chev', 16) + '</a></li>';
-      }).join('') + '</ul>';
+        return '<li><a class="li" href="' + (L.courseById('k' + h.no) ? 'dersler.html?id=k' + h.no : 'notlar.html#kurul') + '"><span class="li-ic c-' + (ok ? 'green' : 'orange') + '">' + I('check') + '</span><span class="li-body"><b>' + h.no + '. Kurul · ' + E(h.title) + '</b><span>Sınav: ' + L.fmtDate(h.date, { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></span><span class="pill ' + (ok ? 'tag-green' : 'tag-orange') + '">' + String(sc).replace('.', ',') + '</span>' + I('chev', 16) + '</a></li>';
+      }).join('') + '</ul>' + electives() + classGoals();
+  }
+
+  // Seçmeli dersler (program): tümü Çarşamba 13:00–14:45
+  function electives() {
+    var d0 = Date.now();
+    return '<h2 class="sec-title" id="secmeli">Seçmeli dersler</h2><section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Ders</th><th scope="col">Tarih</th><th scope="col">Sorumlu</th><th scope="col">Durum</th></tr></thead><tbody>' +
+      L.ELECTIVES.map(function (e) {
+        var f = new Date(e.from), t = new Date(e.to); t.setHours(23, 59);
+        var st = d0 > t ? 'Bitti' : d0 >= f ? 'Sürüyor' : 'Başlamadı';
+        return '<tr><td><b>' + E(e.title) + '</b><br><small class="muted">' + e.code + (e.where ? ' · ' + E(e.where) : '') + '</small></td><td>' + L.fmtDate(e.from, { day: 'numeric', month: 'short' }) + ' – ' + L.fmtDate(e.to, { day: 'numeric', month: 'short' }) + '</td><td>' + E(e.chair) + (e.dept ? '<br><small class="muted">' + E(e.dept) + '</small>' : '') + '</td><td>' + (e.mine ? '<span class="pill ' + (st === 'Bitti' ? 'tag-green' : 'tag-blue') + '">Seçtin · ' + st + '</span>' : '<span class="muted">' + st + '</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></section><p class="muted" style="font-size:.875rem;padding:0 4px">Seçmeli dersler Çarşamba 13:00–14:45 saatlerinde yapılır. Seçtiğin dersler örnektir.</p>';
+  }
+  function classGoals() {
+    var Y = L.YEAR, grp = { Bilgi: [], Beceri: [], Tutum: [] }, n = 0;
+    L.CLASS_GOALS.forEach(function (g) { grp[g[0]].push(g[1]); });
+    return '<h2 class="sec-title" id="sinif">Dönem 1 sınıf çıktıları</h2><section class="card pad stack"><p class="muted">Sınıf koordinatörü ' + E(Y.coordinator) + ' · Yardımcısı ' + E(Y.coordinatorVice) + '</p>' +
+      Object.keys(grp).map(function (k) { return '<div><b>' + k + '</b><ol class="goal-list" start="' + (n + 1) + '">' + grp[k].map(function (t) { n++; return '<li>' + E(t) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</section>';
+  }
+  function goalsBlock(c) {
+    if (!c.goals || !c.goals.length) return '';
+    return '<section class="card pad stack" aria-labelledby="h-goal"><div class="card-head"><h2 id="h-goal">' + (c.kind === 'kurul' ? 'Kurul çıktıları' : 'Öğrenme çıktıları') + '</h2><p>Bu kurulun sonunda öğrenci…</p></div><ol class="goal-list">' + c.goals.map(function (t) { return '<li>' + E(t) + '</li>'; }).join('') + '</ol></section>';
   }
 
   function itemRow(c, it, s) {
@@ -64,7 +85,7 @@
     if (!window.UCEP) return '';
     var sys = UCEP.SYSTEMS.filter(function (x) { return x[2] === c.id; })[0]; if (!sys) return '';
     var seen = UCEP.seen(s), list = UCEP.DISEASES.filter(function (d) { return d.system === sys[0]; });
-    return '<h2 class="sec-title" id="ucep">UÇEP-2020 çekirdek hastalıkları · ' + E(sys[1]) + '</h2><ul class="list group">' + list.map(function (d) {
+    return '<h2 class="sec-title" id="ucep">Klinikle ilişkilendir · UÇEP-2020 ' + E(sys[1].toLocaleLowerCase('tr-TR')) + ' hastalıkları</h2><ul class="list group">' + list.map(function (d) {
       var sn = seen[d.id];
       return '<li><a class="li" href="anamnez.html?dx=' + d.id + '"><span class="li-ic c-' + c.color + '">' + I('steth') + '</span><span class="li-body"><b>' + E(d.title) + (d.star ? ' <span class="muted" title="Eğitim boyunca tekrar edilmeli">*</span>' : '') + '</b><span class="li-meta">' + d.levels.map(UCEP.badge).join('') + (sn ? '<span class="pill tag-green">' + sn.n + ' görüşme · en iyi %' + sn.best + '</span>' : '<span>Sanal hastada görülmedi</span>') + '</span></span>' + I('chev', 16) + '</a></li>';
     }).join('') + '</ul><a class="btn-line" style="align-self:flex-start" href="ucep.html">Tüm çekirdek program ve düzeyler</a>';
@@ -91,19 +112,21 @@
         '<section class="panel card" aria-labelledby="h-info"><div class="card-head"><h2 id="h-info">Kurul bilgileri</h2><p>' + E(c.summary) + '</p></div>' +
           '<ul class="list">' +
             (c.start ? '<li><div class="li"><span class="li-body"><span>Başlangıç</span><b>' + L.fmtDate(c.start, { day: 'numeric', month: 'long', weekday: 'long' }) + '</b></span></div></li>' : '') +
-            (c.exam ? '<li><div class="li"><span class="li-body"><span>Kurul sınavı</span><b>' + L.fmtDate(c.exam) + ', ' + L.fmtTime(c.exam) + '</b></span><span class="pill tag-red">' + tot.q + ' soru</span></div></li>' : '') +
-            '<li><div class="li"><span class="li-body"><span>Ders saati</span><b>' + tot.t + ' saat teorik · ' + tot.p + ' saat pratik</b></span></div></li>' +
+            (c.exam ? '<li><div class="li"><span class="li-body"><span>Teorik sınav</span><b>' + L.fmtDate(c.exam) + ', ' + L.fmtTime(c.exam) + (c.examEnd ? '–' + c.examEnd : '') + '</b></span><span class="pill tag-red">' + (c.state === 'done' ? 'Yapıldı' : E(c.examWhere || 'Salon açıklanacak')) + '</span></div></li>' : '') +
+            (c.vice ? '<li><div class="li"><span class="li-body"><span>Başkan yardımcıları</span><b>' + E(c.vice) + '</b></span></div></li>' : '') +
+            (c.disciplines.length ? '<li><div class="li"><span class="li-body"><span>Ders saati' + (c.weeks ? ' · ' + c.weeks + ' hafta' : '') + '</span><b>' + tot.t + ' teorik · ' + tot.p + ' uygulama · ' + tot.q + ' diğer = ' + (tot.t + tot.p + tot.q) + ' saat</b></span></div></li>' : '') +
             '<li><div class="li"><span class="li-body"><span>Etkinlik ilerlemesi</span><b>' + p.done + ' / ' + p.total + ' tamamlandı (%' + p.pct + ')</b></span></div></li>' +
           '</ul></section>' +
-        '<section class="panel card" aria-labelledby="h-att"><div class="card-head"><h2 id="h-att">Devam durumu</h2><p>Yoklamalar ders sonunda öğretim üyesince girilir</p></div>' + attRow(a.t, 'Teorik dersler') + attRow(a.p, 'Pratik ve laboratuvar') +
-          '<a class="btn-line" href="notlar.html#devam">Tüm devam çizelgesi</a></section>' +
+        (c.att ? '<section class="panel card" aria-labelledby="h-att"><div class="card-head"><h2 id="h-att">Devam durumu</h2><p>Yoklamalar ders sonunda öğretim üyesince girilir</p></div>' + attRow(a.t, 'Teorik dersler') + attRow(a.p, 'Pratik ve laboratuvar') +
+          '<a class="btn-line" href="notlar.html#devam">Tüm devam çizelgesi</a></section>' : '') +
       '</div>' +
-      '<section class="card pad stack" aria-labelledby="h-dis"><div class="card-head"><h2 id="h-dis">Disiplinler ve soru dağılımı</h2><p>Kurul sınavındaki soru sayıları disiplinlerin ders saatine göre belirlenir</p></div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Disiplin</th><th scope="col" class="num">Teorik</th><th scope="col" class="num">Pratik</th><th scope="col" class="num">Soru</th></tr></thead><tbody>' +
-        c.disciplines.map(function (d) { return '<tr><td>' + E(d[0]) + '</td><td class="num">' + d[1] + ' sa</td><td class="num">' + (d[2] ? d[2] + ' sa' : '–') + '</td><td class="num">' + (d[3] || '–') + '</td></tr>'; }).join('') +
-        '</tbody><tfoot><tr><td>Toplam</td><td class="num">' + tot.t + ' sa</td><td class="num">' + tot.p + ' sa</td><td class="num">' + (tot.q || '–') + '</td></tr></tfoot></table></div>' +
-        (tot.q ? '<p class="muted" style="font-size:.875rem">Her disiplinde en az %' + L.RULES.baraj + ' başarı (baraj) beklenir. Geçme notu ' + L.RULES.pass + '.</p>' : '') +
-      '</section>' +
+      goalsBlock(c) +
+      (c.disciplines.length ? '<section class="card pad stack" aria-labelledby="h-dis"><div class="card-head"><h2 id="h-dis">Anabilim dalları ve ders saatleri</h2><p>KTÜ Tıp Fakültesi 2026–2027 Dönem 1 ders programından</p></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Anabilim dalı</th><th scope="col" class="num">Teorik</th><th scope="col" class="num">Uygulama</th><th scope="col" class="num">Diğer</th></tr></thead><tbody>' +
+        c.disciplines.map(function (d) { return '<tr><td>' + E(d[0]) + '</td><td class="num">' + d[1] + ' sa</td><td class="num">' + (d[2] ? d[2] + ' sa' : '–') + '</td><td class="num">' + (d[3] ? d[3] + ' sa' : '–') + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><td>Toplam</td><td class="num">' + tot.t + ' sa</td><td class="num">' + tot.p + ' sa</td><td class="num">' + tot.q + ' sa</td></tr></tfoot></table></div>' +
+        '<p class="muted" style="font-size:.875rem">Diğer: kurul tanıtımı, bağımsız çalışma, sınav ve benzeri saatler. Kurul sınavında soru dağılımı fakültece ilan edilir.</p>' +
+      '</section>' : '') +
       c.sections.map(function (sec) { return '<h2 class="sec-title">' + E(sec.title) + '</h2><ul class="list group">' + sec.items.map(function (it) { return itemRow(c, it, s); }).join('') + '</ul>'; }).join('') +
       ucepBlock(c, s) + annBlock(c);
   }
@@ -138,6 +161,7 @@
     var o = e.target.closest('[data-open]'); if (o) openItem(o.getAttribute('data-open'));
   });
   render();
+  if (!id && location.hash) { var h0 = document.getElementById(location.hash.slice(1)); if (h0) h0.scrollIntoView({ block: 'start' }); }
   if (id && location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) { t.scrollIntoView({ block: 'center' }); if (L.findItem(location.hash.slice(1))) openItem(location.hash.slice(1)); } }
 })();
 </script>
