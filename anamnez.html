@@ -51,6 +51,14 @@
 .compose textarea:focus{border-color:#B9CBFF}
 .send{border:0;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#5B86FF,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .send:disabled{opacity:.45;cursor:default}
+.mic{border:1.5px solid #DCE4F7;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
+.mic.on{background:#F2875A;border-color:#F2875A;color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,135,90,.5)}70%{box-shadow:0 0 0 12px rgba(242,135,90,0)}100%{box-shadow:0 0 0 0 rgba(242,135,90,0)}}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 22px;border-bottom:1px solid rgba(90,102,128,.1);font-size:12px;color:#4A5670}
+.voice select{font:inherit;font-size:12px;border:1px solid #DCE4F7;border-radius:999px;padding:7px 10px;background:#fff;color:var(--ink);min-height:36px}
+.voice .talk{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;min-height:36px}
+.voice .talk.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.voice .vs{margin-left:auto;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 12px}
 .chips button{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:500;padding:8px 12px;border-radius:999px;min-height:36px}
 .chips button:hover{border-color:var(--blue);color:var(--blue-t)}
@@ -102,6 +110,16 @@
         <div><h1>Hasta görüşmesi</h1><p>Doktor sensin. Kendini tanıtarak başla.</p></div>
         <div class="meta"><span class="pill" id="q-count">0 soru</span><span class="pill" id="timer">00:00</span></div>
       </div>
+      <div class="voice" id="voice">
+        <label for="voice-out">Hastanın sesi</label>
+        <select id="voice-out">
+          <option value="device">Cihaz sesi (hızlı)</option>
+          <option value="chatterbox" disabled>Chatterbox (gerçekçi, yavaş)</option>
+          <option value="off">Sessiz</option>
+        </select>
+        <button type="button" class="talk" id="talk" aria-pressed="false">🎙 Sesli görüşme</button>
+        <span class="vs" id="voice-status"></span>
+      </div>
       <div class="log" id="log" aria-live="polite">
         <div class="msg sys">Hasta sedyede oturuyor, elini göğsüne bastırıyor. Görüşmeyi başlatmak için bir soru yaz.</div>
       </div>
@@ -112,6 +130,7 @@
       <form class="compose" id="form">
         <label for="q" class="sr">Hastaya sorun</label>
         <textarea id="q" rows="1" placeholder="Hastaya sorunu yaz… (Enter: gönder, Shift+Enter: yeni satır)"></textarea>
+        <button class="mic" id="mic" type="button" aria-label="Sesle sor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="send" id="send" type="submit" aria-label="Gönder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
     </section>
@@ -249,14 +268,14 @@
       var names = (d.models || []).map(function (m) { return m.name; });
       var found = MODEL && names.indexOf(MODEL) > -1 ? MODEL : names.filter(function (n) { return /medgemma/i.test(n); })[0];
       if (!found) { setStatus('err', 'MedGemma yüklü değil'); return; }
-      MODEL = found; PROXY = !!d.aisaha_proxy;
+      MODEL = found; PROXY = !!d.aisaha_proxy; setTts(!!d.tts);
       setStatus('ok', 'MedGemma bağlı · ' + MODEL);
     }).catch(function () { setStatus('err', 'Ollama’ya bağlanılamadı'); });
   }
 
   function reset() {
     messages = [{ role: 'system', content: buildPrompt(CASE) }];
-    asked = {}; qCount = 0; startAt = null; clearInterval(timerId);
+    asked = {}; qCount = 0; startAt = null; clearInterval(timerId); stopVoice();
     $('timer').textContent = '00:00'; $('q-count').textContent = '0 soru';
     log.innerHTML = ''; add('sys', '', CASE.scene + ' Görüşmeyi başlatmak için bir soru yaz.');
     document.querySelectorAll('.check li').forEach(function (li) { li.classList.remove('done'); });
@@ -331,7 +350,7 @@
       mark(text);
       messages.push({ role: 'user', content: text });
       return answer(t);
-    }).then(function () { busy = false; sendBtn.disabled = false; q.focus(); });
+    }).then(function () { busy = false; sendBtn.disabled = false; afterReply(t.textContent); });
   }
 
   // Konu denetimi: model yalnızca tıp eğitimi (anamnez görüşmesi) kapsamındaki mesajlara yanıt verir.
@@ -409,6 +428,102 @@
     if (v) { API = v; localStorage.setItem('aisaha-ollama', v); } else { localStorage.removeItem('aisaha-ollama'); API = window.AISAHA_API || 'http://localhost:11434'; }
     MODEL = ''; connect();
   });
+
+  // ---- Sesli görüşme: konuşma tanıma (tarayıcı, tr-TR) + hastanın sesi (cihaz sesi ya da Chatterbox) ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, listening = false, talkMode = false, audio = null, TTS = false;
+  var voiceSel = $('voice-out'), micBtn = $('mic'), talkBtn = $('talk');
+  function vstat(t) { $('voice-status').textContent = t || ''; }
+  function setTts(ok) {
+    TTS = ok; voiceSel.options[1].disabled = !ok;
+    voiceSel.options[1].textContent = 'Chatterbox (gerçekçi, yavaş)' + (ok ? '' : ' · kapalı');
+    if (!ok && voiceSel.value === 'chatterbox') voiceSel.value = 'device';
+  }
+  voiceSel.value = localStorage.getItem('aisaha-voice') || 'device';
+  if (voiceSel.value === 'chatterbox') voiceSel.value = 'device';
+  voiceSel.addEventListener('change', function () { localStorage.setItem('aisaha-voice', voiceSel.value); if (voiceSel.value === 'off') stopSpeak(); });
+  if (!SR) { micBtn.style.display = 'none'; talkBtn.style.display = 'none'; vstat('Bu tarayıcı sesle soru almayı desteklemiyor (Chrome önerilir).'); }
+
+  function trVoice() {
+    var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    return vs.filter(function (v) { return /^tr/i.test(v.lang); })[0] || null;
+  }
+  function stopSpeak() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (audio) { audio.pause(); audio = null; }
+  }
+  function speakDevice(text, done) {
+    if (!window.speechSynthesis) return done();
+    var u = new SpeechSynthesisUtterance(text), v = trVoice();
+    u.lang = 'tr-TR'; if (v) u.voice = v;
+    var female = /Kadın/.test(CASE.info), old = parseInt(CASE.info, 10) >= 60;
+    u.pitch = female ? 1.15 : 0.8; u.rate = old ? 0.92 : 1;
+    u.onend = u.onerror = function () { done(); };
+    speechSynthesis.speak(u);
+  }
+  function speak(text, done) {
+    done = done || function () {};
+    var mode = voiceSel.value;
+    if (mode === 'off' || !text) return done();
+    stopSpeak();
+    if (mode === 'chatterbox' && TTS) {
+      vstat('Ses hazırlanıyor…');
+      fetch(API + '/api/tts', { method: 'POST', headers: extraHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ text: text }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (b) {
+          vstat(''); audio = new Audio(URL.createObjectURL(b));
+          audio.onended = audio.onerror = function () { audio = null; done(); };
+          return audio.play();
+        })
+        .catch(function () { vstat('Chatterbox yanıt vermedi, cihaz sesi kullanıldı.'); speakDevice(text, done); });
+      return;
+    }
+    speakDevice(text, done);
+  }
+  function afterReply(text) {
+    if (!text || /^\(/.test(text)) { if (talkMode) listen(); return; }
+    speak(text, function () { if (talkMode) listen(); });
+  }
+
+  function listen() {
+    if (!SR || listening || busy) return;
+    stopSpeak();
+    rec = new SR(); rec.lang = 'tr-TR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var finalText = '';
+    rec.onresult = function (e) {
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+      }
+      q.value = (finalText + interim).trim();
+    };
+    rec.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { vstat('Mikrofon izni verilmedi.'); setTalk(false); }
+      else if (e.error === 'no-speech') vstat('Ses duyulmadı.');
+    };
+    rec.onend = function () {
+      listening = false; micBtn.classList.remove('on'); rec = null;
+      var t = (finalText || q.value).trim();
+      if (t) { vstat(''); q.value = ''; ask(t); }
+      else if (talkMode) { vstat('Dinleme durdu; konuşmak için 🎙 tuşuna bas.'); setTalk(false); }
+    };
+    try { rec.start(); listening = true; micBtn.classList.add('on'); vstat('Dinliyorum… konuş'); } catch (e) { listening = false; }
+  }
+  function stopListen() { if (rec) { try { rec.stop(); } catch (e) {} } }
+  function setTalk(on) {
+    talkMode = on; talkBtn.classList.toggle('on', on); talkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    talkBtn.textContent = on ? '■ Sesli görüşmeyi bitir' : '🎙 Sesli görüşme';
+    if (!on) { stopListen(); vstat(''); }
+  }
+  function stopVoice() { setTalk(false); stopSpeak(); }
+  micBtn.addEventListener('click', function () { if (listening) stopListen(); else listen(); });
+  talkBtn.addEventListener('click', function () {
+    if (talkMode) { stopVoice(); return; }
+    if (voiceSel.value === 'off') voiceSel.value = 'device';
+    if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); // iOS/Android ses kilidini açar
+    setTalk(true); listen();
+  });
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
 
   $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(false)); reset(); });
 
