@@ -2,111 +2,126 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anamnez · AI-SAHA Sanal Hasta</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles.css">
 <style>
-.wrap{max-width:1500px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:24px}
-.topbar .brand{padding:0}
-.topbar .grow{flex:1}
-.back{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;background:var(--blue-l);min-height:44px}
-.status{font-size:12px;padding:8px 12px}
-.status i{width:8px;height:8px;border-radius:50%;background:#A8B1C5}
-.status.ok{background:var(--te-l);color:var(--te-t)}.status.ok i{background:#16A38F}
-.status.err{background:var(--or-l);color:var(--or-t)}.status.err i{background:var(--or)}
-.status.wait{background:var(--blue-l);color:var(--blue-t)}.status.wait i{background:var(--blue);animation:blink 1.2s infinite}
-.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-.patient{flex:1 1 260px;max-width:320px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
+/* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
+.topbar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20;margin-top:8px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:1.0625rem;font-weight:500;padding:0 14px 0 8px;border-radius:999px;min-height:44px;color:var(--accent-text)}
+.back svg{flex:none}
+@media (hover:hover){.back:hover{background:var(--fill)}}
+.nav-title{flex:1;min-width:0;text-align:center;font-size:1.0625rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{font-size:.8125rem;padding:0 12px;min-height:32px;margin-right:4px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--label-3)}
+.status.ok{background:var(--green-soft);color:var(--green)}.status.ok i{background:var(--green)}
+.status.err{background:var(--orange-soft);color:var(--orange)}.status.err i{background:var(--orange)}
+.status.wait{background:var(--accent-soft);color:var(--accent-text)}.status.wait i{background:var(--accent-text);animation:blink 1.2s infinite}
+.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+/* Hasta kartı */
+.patient{flex:1 1 280px;max-width:340px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .pt-top{display:flex;align-items:center;gap:14px}
-.pt-av{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#DCE6FF,#EFE6FF);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--blue-t)}
-.pt-top b{display:block;font-size:17px;font-weight:600}
-.pt-top span{font-size:13px;color:var(--mut)}
-.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kv div{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.8);border:1px solid var(--line)}
-.kv small{display:block;font-size:11px;color:var(--mut)}
-.kv b{font-size:16px;font-weight:600}
-.note{font-size:13px;line-height:1.55;color:#4A5670;background:var(--blue-l);border-radius:16px;padding:12px 14px}
-.note strong{color:var(--ink)}
-.chat{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:560px;padding:0;overflow:hidden}
-.chat-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid rgba(90,102,128,.1)}
-.chat-head h1{font-size:18px;font-weight:600}
-.chat-head p{font-size:12px;color:var(--mut)}
-.meta{margin-left:auto;display:flex;gap:8px}
-.meta .pill{background:#fff;color:#4A5670;font-size:12px;padding:6px 10px}
-.log{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
-.msg{max-width:78%;padding:12px 16px;border-radius:20px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
-.msg.doc{align-self:flex-end;background:linear-gradient(135deg,#5B86FF,var(--blue));color:#fff;border-bottom-right-radius:6px;box-shadow:0 8px 20px rgba(61,111,242,.2)}
-.msg.pt{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg.sys{align-self:center;max-width:90%;background:transparent;color:var(--mut);font-size:12px;text-align:center;padding:4px}
-.who{display:block;font-size:11px;font-weight:600;opacity:.75;margin-bottom:2px}
-.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#A8B1C5;margin-right:4px;animation:blink 1s infinite}
+.pt-av{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;color:var(--accent-text);flex:none}
+.pt-top b{display:block;font-size:1.375rem;font-weight:700;line-height:1.2}
+.pt-top span{font-size:.9375rem;color:var(--label-2)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv div{border-radius:14px;padding:10px 12px;background:var(--surface-2)}
+.kv small{display:block;font-size:.8125rem;color:var(--label-2)}
+.kv b{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.9375rem;line-height:1.45;color:var(--label);background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.note strong{font-weight:600}
+/* Görüşme */
+.chat{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;height:calc(100vh - 96px);height:calc(100dvh - 96px);min-height:560px;overflow:hidden;position:relative}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px 8px}
+.chat-head h1{font-size:1.375rem;font-weight:700}
+.chat-head p{font-size:.9375rem;color:var(--label-2)}
+.meta{margin-left:auto;display:flex;gap:6px}
+.meta .pill{font-variant-numeric:tabular-nums}
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 20px 12px;border-bottom:1px solid var(--sep);font-size:.9375rem;color:var(--label-2)}
+.voice select{font:inherit;font-size:.9375rem;font-weight:500;border:0;border-radius:999px;padding:0 14px;background:var(--fill);color:var(--accent-text);min-height:44px}
+.voice .talk{border:0;background:var(--fill);color:var(--accent-text);font-size:.9375rem;font-weight:600;padding:0 16px;border-radius:999px;min-height:44px}
+.voice .talk.on{background:var(--accent);color:#fff}
+.voice .vs{flex:1 1 100%;font-size:.8125rem;color:var(--label-2);min-height:1em}
+.voice .vs:empty{display:none}
+.log{flex:1;overflow-y:auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.msg{max-width:78%;padding:8px 14px;border-radius:20px;font-size:1.0625rem;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;margin-top:6px}
+.msg.doc{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+.msg.pt{align-self:flex-start;background:var(--bubble-pt);color:var(--label);border-bottom-left-radius:6px}
+.msg.sys{align-self:center;max-width:90%;background:transparent;color:var(--label-2);font-size:.8125rem;text-align:center;padding:4px 8px}
+.who{display:block;font-size:.8125rem;font-weight:600;opacity:.8;margin-bottom:2px}
+.msg.doc .who{display:none}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--label-3);margin-right:4px;animation:blink 1s infinite}
 .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
-.compose{display:flex;gap:10px;align-items:flex-end;padding:14px;border-top:1px solid rgba(90,102,128,.1);background:rgba(255,255,255,.5)}
-.compose textarea{flex:1;resize:none;border:1.5px solid #fff;border-radius:18px;padding:12px 16px;font:inherit;font-size:14px;line-height:1.5;background:#fff;color:var(--ink);min-height:48px;max-height:140px;outline:none;box-shadow:0 4px 14px rgba(61,92,204,.06)}
-.compose textarea:focus{border-color:#B9CBFF}
-.send{border:0;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#5B86FF,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.send:disabled{opacity:.45;cursor:default}
-.mic{border:1.5px solid #DCE4F7;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
-.mic.on{background:#F2875A;border-color:#F2875A;color:#fff;animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,135,90,.5)}70%{box-shadow:0 0 0 12px rgba(242,135,90,0)}100%{box-shadow:0 0 0 0 rgba(242,135,90,0)}}
-.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 22px;border-bottom:1px solid rgba(90,102,128,.1);font-size:12px;color:#4A5670}
-.voice select{font:inherit;font-size:12px;border:1px solid #DCE4F7;border-radius:999px;padding:7px 10px;background:#fff;color:var(--ink);min-height:36px}
-.voice .talk{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;min-height:36px}
-.voice .talk.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.voice .vs{margin-left:auto;color:var(--mut)}
-.say{border:0;background:var(--blue-l);color:var(--blue);border-radius:999px;font-size:12px;padding:4px 10px;margin-top:6px;min-height:28px;display:inline-block}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 12px}
-.chips button{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:12px;font-weight:500;padding:8px 12px;border-radius:999px;min-height:36px}
-.chips button:hover{border-color:var(--blue);color:var(--blue-t)}
-.side-r{flex:1 1 260px;max-width:330px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.check li{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;padding:8px 10px;border-radius:12px;color:#4A5670;transition:background .2s}
-.check li i{flex:none;width:20px;height:20px;border-radius:7px;border:1.5px solid #C9D3E8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff}
-.check li.done{background:var(--te-l);color:var(--ink)}
-.check li.done i{background:#16A38F;border-color:#16A38F}
-.prog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.say{border:0;background:var(--fill);color:var(--accent-text);border-radius:999px;font-size:.8125rem;font-weight:600;padding:0 12px;margin-top:6px;min-height:32px;display:inline-flex;align-items:center}
+.chips{position:absolute;left:0;right:0;bottom:84px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 16px}
+.chips button{border:0;background:var(--surface-2);color:var(--accent-text);font-size:.9375rem;font-weight:500;padding:0 16px;border-radius:999px;min-height:44px}
+/* Yazma alanı: içeriğin üstünde yüzen cam kapsül */
+.compose{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;align-items:flex-end;padding:6px;border-radius:28px}
+.compose textarea{flex:1;resize:none;border:0;border-radius:22px;padding:11px 14px;font:inherit;font-size:1.0625rem;line-height:1.3;background:transparent;color:var(--label);min-height:44px;max-height:140px;outline:none}
+.compose textarea::placeholder{color:var(--label-2)}
+.send,.mic{border:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.send{background:var(--accent);color:#fff}
+.send:disabled{opacity:.4;cursor:default}
+.mic{background:var(--fill);color:var(--accent-text)}
+.mic.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(215,0,21,.45)}70%{box-shadow:0 0 0 12px rgba(215,0,21,0)}100%{box-shadow:0 0 0 0 rgba(215,0,21,0)}}
+/* Kontrol listesi (inset grouped) */
+.side-r{flex:1 1 280px;max-width:340px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.check li{display:flex;align-items:center;gap:12px;font-size:1.0625rem;padding:0;min-height:44px;color:var(--label);border-top:1px solid var(--sep)}
+.check li:first-child{border-top:0}
+.check li i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--label-3);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.8125rem;font-weight:700;color:transparent;transition:background .2s}
+.check li.done i{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.check li.done i{color:#000}}
+.prog{display:flex;align-items:center;gap:10px;font-size:1.0625rem;font-weight:700;font-variant-numeric:tabular-nums}
 .prog .bar{flex:1}
 .btn-row{display:flex;flex-wrap:wrap;gap:8px}
-.btn-line{border:1px solid #DCE4F7;background:#fff;color:#4A5670;font-size:13px;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px}
-.feedback{display:none;flex-direction:column;gap:14px;padding:24px}
+.btn-row .btn-blue{flex:1 1 160px}
+.feedback{display:none;flex-direction:column;gap:14px;padding:20px}
 .feedback.show{display:flex}
-.fb-text{font-size:14px;line-height:1.65;white-space:pre-wrap;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
-.setup{display:none;font-size:13px;line-height:1.6;color:#4A5670}
+.fb-text{font-size:1.0625rem;line-height:1.5;white-space:pre-wrap;background:var(--surface-2);border-radius:14px;padding:14px 16px}
+.setup{display:none;font-size:.9375rem;line-height:1.5;color:var(--label-2)}
 .setup.show{display:block}
-.setup code{background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:12px}
-.setup ol{padding-left:18px;margin:8px 0}
-.disc{font-size:11px;line-height:1.5;color:var(--mut)}
-@media (max-width:860px){.chat{height:auto;min-height:70vh}.patient,.side-r{max-width:none}.msg{max-width:90%}}
+.setup code{background:var(--fill);border-radius:6px;padding:2px 6px;font-size:.8125rem}
+.setup ol{padding-left:20px;margin:8px 0}
+.disc{font-size:.8125rem;line-height:1.45;color:var(--label-2)}
+.adv{font-size:.9375rem;color:var(--label-2)}
+.adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.adv input{border:0;background:var(--fill);color:var(--label);border-radius:12px;padding:0 12px;min-height:44px;font:inherit;font-size:1.0625rem}
+@media (max-width:860px){
+  .patient,.side-r{max-width:none}
+  .chat{height:auto;min-height:72vh;overflow:visible}
+  .log{padding-bottom:16px;min-height:50vh}
+  .compose{position:sticky;left:auto;right:auto;bottom:max(12px,env(safe-area-inset-bottom));margin:0 8px 8px}
+  .chips{position:static;padding:0 16px 10px;justify-content:flex-start}
+  .msg{max-width:86%}
+}
+@media (prefers-reduced-motion:reduce){.mic.on,.typing span,.status.wait i{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar glass">
-    <div class="brand">
-      <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
-      <div><div class="brand-name">AI-SAHA</div><div class="brand-sub">Sanal Hasta · Anamnez</div></div>
-    </div>
-    <div class="grow"></div>
+  <header class="topbar material">
+    <a class="back" href="index.html"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>Panel</a>
+    <div class="nav-title">Sanal Hasta · Anamnez</div>
     <span id="status" class="pill status wait" role="status"><i></i><span id="status-text">Model aranıyor…</span></span>
-    <a class="back" href="index.html">← Panele dön</a>
   </header>
 
   <div class="cols">
-    <aside class="patient glass" aria-label="Hasta bilgileri">
+    <aside class="patient card" aria-label="Hasta bilgileri">
       <div class="pt-top"><div class="pt-av" id="pt-av" aria-hidden="true">HD</div><div><b id="pt-name">Hasan Demir</b><span id="pt-info">58 yaş · Erkek · Acil servis</span></div></div>
       <div class="note"><strong>Triyaj notu:</strong> <span id="pt-triage">Göğüs ağrısı şikâyetiyle başvurdu.</span></div>
       <div class="kv" id="pt-vitals"></div>
-      <button class="btn-line" id="new-case" type="button">Yeni hasta getir ↻</button>
-      <div class="note" style="background:var(--or-l)"><strong>Görevin:</strong> Hastadan ayrıntılı bir anamnez al. Soruları kendin yaz; hasta yalnızca sorduğun şeyi yanıtlar. Bitirince “Anamnezi bitir”e bas, geri bildirim al.</div>
+      <button class="btn-line" id="new-case" type="button">Yeni hasta getir</button>
+      <div class="note"><strong>Görevin:</strong> Hastadan ayrıntılı bir anamnez al. Soruları kendin yaz; hasta yalnızca sorduğun şeyi yanıtlar. Bitirince “Anamnezi bitir”e bas, geri bildirim al.</div>
       <p class="disc">Hasta yanıtlarını Google’ın açık tıbbi modeli MedGemma üretir; model senin bilgisayarında (Ollama) çalışır. Eğitim amaçlıdır, klinik karar için kullanılamaz.</p>
     </aside>
 
-    <section class="chat glass" aria-label="Görüşme">
+    <section class="chat card" aria-label="Görüşme">
       <div class="chat-head">
         <div><h1>Hasta görüşmesi</h1><p>Doktor sensin. Kendini tanıtarak başla.</p></div>
         <div class="meta"><span class="pill" id="q-count">0 soru</span><span class="pill" id="timer">00:00</span></div>
@@ -118,7 +133,7 @@
           <option value="chatterbox" disabled>Chatterbox (gerçekçi, yavaş)</option>
           <option value="off">Sessiz</option>
         </select>
-        <button type="button" class="talk" id="talk" aria-pressed="false">🎙 Sesli görüşme</button>
+        <button type="button" class="talk" id="talk" aria-pressed="false">Sesli görüşme</button>
         <span class="vs" id="voice-status"></span>
       </div>
       <div class="log" id="log" aria-live="polite">
@@ -128,20 +143,20 @@
         <button type="button">Merhaba, ben doktor Elif. Adınızı öğrenebilir miyim?</button>
         <button type="button">Bugün sizi buraya getiren şikâyet nedir?</button>
       </div>
-      <form class="compose" id="form">
+      <form class="compose material" id="form">
         <label for="q" class="sr">Hastaya sorun</label>
-        <textarea id="q" rows="1" placeholder="Hastaya sorunu yaz… (Enter: gönder, Shift+Enter: yeni satır)"></textarea>
+        <textarea id="q" rows="1" placeholder="Hastaya sor…" enterkeyhint="send"></textarea>
         <button class="mic" id="mic" type="button" aria-label="Sesle sor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="send" id="send" type="submit" aria-label="Gönder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </form>
     </section>
 
-    <aside class="side-r glass" aria-label="Anamnez kontrol listesi">
+    <aside class="side-r card" aria-label="Anamnez kontrol listesi">
       <div class="card-head"><h2>Anamnez kontrol listesi</h2><p>Sorduğun başlıklar otomatik işaretlenir</p></div>
       <div class="prog"><span id="cov">%0</span><div class="bar"><i id="cov-bar" style="width:0%"></i></div></div>
       <ul class="check" id="check"></ul>
       <div class="btn-row">
-        <button class="btn-blue" id="finish" type="button" style="margin-top:0;flex:1">Anamnezi bitir</button>
+        <button class="btn-blue" id="finish" type="button">Anamnezi bitir</button>
         <button class="btn-line" id="reset" type="button">Yeniden başla</button>
       </div>
       <div class="setup" id="setup">
@@ -153,18 +168,18 @@
         </ol>
         <button class="btn-line" id="retry" type="button">Tekrar dene</button>
       </div>
-      <details style="font-size:12px;color:var(--mut)">
-        <summary style="cursor:pointer;min-height:32px">Model sunucusu</summary>
+      <details class="adv">
+        <summary>Model sunucusu</summary>
         <form id="api-form" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
           <label for="api-url">Sunucu adresi</label>
-          <input id="api-url" type="url" style="border:1px solid #DCE4F7;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px">
+          <input id="api-url" type="url" inputmode="url" autocomplete="off" spellcheck="false">
           <button class="btn-line" type="submit">Kaydet ve bağlan</button>
         </form>
       </details>
     </aside>
   </div>
 
-  <section class="feedback glass" id="feedback" aria-live="polite">
+  <section class="feedback card" id="feedback" aria-live="polite">
     <div class="card-head"><h2>Geri bildirim</h2><p>Kontrol listesi kapsamı ve MedGemma’nın değerlendirmesi</p></div>
     <div id="fb-missing" class="note"></div>
     <div class="fb-text" id="fb-text"></div>
@@ -352,7 +367,7 @@
       busy = false; sendBtn.disabled = false;
       var said = t.textContent;
       if (said && !/^\(/.test(said)) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'say'; b.textContent = '🔊 Dinle';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'say'; b.textContent = 'Dinle';
         b.addEventListener('click', function () { unlockAudio(); speak(said); });
         t.parentNode.appendChild(document.createElement('br')); t.parentNode.appendChild(b);
       }
@@ -520,14 +535,14 @@
       listening = false; micBtn.classList.remove('on'); rec = null;
       var t = (finalText || q.value).trim();
       if (t) { vstat(''); q.value = ''; ask(t); }
-      else if (talkMode) { vstat('Dinleme durdu; konuşmak için 🎙 tuşuna bas.'); setTalk(false); }
+      else if (talkMode) { vstat('Dinleme durdu. Konuşmak için mikrofon tuşuna bas.'); setTalk(false); }
     };
     try { rec.start(); listening = true; micBtn.classList.add('on'); vstat('Dinliyorum… konuş'); } catch (e) { listening = false; }
   }
   function stopListen() { if (rec) { try { rec.stop(); } catch (e) {} } }
   function setTalk(on) {
     talkMode = on; talkBtn.classList.toggle('on', on); talkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    talkBtn.textContent = on ? '■ Sesli görüşmeyi bitir' : '🎙 Sesli görüşme';
+    talkBtn.textContent = on ? 'Sesli görüşmeyi bitir' : 'Sesli görüşme';
     if (!on) { stopListen(); vstat(''); }
   }
   function stopVoice() { setTalk(false); stopSpeak(); }
