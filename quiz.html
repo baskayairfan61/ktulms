@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kısa sınav · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('dersler');
+  var main = document.getElementById('main');
+  var q = new URLSearchParams(location.search), qid = q.get('id'), QZ = L.QUIZZES[qid];
+  var x = q.get('item') && L.findItem(q.get('item'));
+  if (!x) L.allItems().forEach(function (y) { if (y.item.quiz === qid) x = y; });
+  if (!QZ) { main.innerHTML = '<header class="page-head"><div><a class="back" href="dersler.html">' + I('back', 22) + 'Ders kurulları</a><h1>Sınav bulunamadı</h1><p>Bağlantı hatalı olabilir.</p></div></header>'; return; }
+  var back = x ? 'dersler.html?id=' + x.course.id + '#' + x.item.id : 'dersler.html';
+  var backName = x ? x.course.title : 'Ders kurulları';
+  document.title = 'Kısa sınav: ' + QZ.title + ' · AI-SAHA';
+
+  function head(sub) { return '<header class="page-head"><div><a class="back" href="' + back + '">' + I('back', 22) + E(backName) + '</a><h1>' + E(QZ.title) + '</h1><p>' + sub + '</p></div></header>'; }
+
+  function intro() {
+    var s = L.load(), tries = s.quiz[qid] || [], best = L.bestQuiz(qid, s);
+    main.innerHTML = head('Kısa sınav · ' + QZ.questions.length + ' soru · Geçme: %' + QZ.pass + ' · Deneme sınırı yok') +
+      '<section class="card pad stack"><div class="card-head"><h2>Sınav hakkında</h2><p>Biçimlendirici (formatif) sınavdır; kurul notuna katılmaz, eksiklerini görmen içindir. En yüksek puanın kaydedilir.</p></div>' +
+      (best ? '<div class="score"><span class="score-num">%' + Math.round(best.score / best.max * 100) + '</span><span class="muted">En yüksek puanın · ' + tries.length + ' deneme</span></div>' : '') +
+      '<button class="btn-blue" type="button" id="start" style="align-self:flex-start">' + (tries.length ? 'Yeniden dene' : 'Sınavı başlat') + '</button></section>' +
+      (tries.length ? '<h2 class="sec-title">Denemelerin</h2><section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">#</th><th scope="col">Tarih</th><th scope="col">Süre</th><th scope="col" class="num">Puan</th></tr></thead><tbody>' +
+        tries.map(function (t, i) { var pc = Math.round(t.score / t.max * 100); return '<tr><td>' + (i + 1) + '</td><td>' + L.fmtRel(t.date) + '</td><td>' + (t.secs ? Math.ceil(t.secs / 60) + ' dk' : '–') + '</td><td class="num"><span class="pill ' + (pc >= QZ.pass ? 'tag-green' : 'tag-orange') + '">' + t.score + ' / ' + t.max + '</span></td></tr>'; }).join('') +
+        '</tbody></table></div></section>' : '');
+    document.getElementById('start').addEventListener('click', attempt);
+  }
+
+  function attempt() {
+    var t0 = Date.now();
+    main.innerHTML = head(QZ.questions.length + ' soru · Her sorunun tek doğru yanıtı var') +
+      '<form id="qf" class="stack" novalidate>' + QZ.questions.map(function (qq, i) {
+        return '<section class="card q-card"><fieldset><legend>' + (i + 1) + '. ' + E(qq.q) + '</legend>' + qq.o.map(function (o, j) {
+          return '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '">' + E(o) + '</label>';
+        }).join('') + '</fieldset></section>';
+      }).join('') + '<p id="qmsg" class="muted" role="alert"></p><button class="btn-blue" type="submit" style="align-self:flex-start">Yanıtları gönder</button></form>';
+    var f = document.getElementById('qf'), warned = false;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ans = QZ.questions.map(function (qq, i) { var r = f.querySelector('input[name="q' + i + '"]:checked'); return r ? +r.value : -1; });
+      var empty = ans.filter(function (a) { return a < 0; }).length;
+      if (empty && !warned) { warned = true; var m = document.getElementById('qmsg'); m.textContent = empty + ' soruyu boş bıraktın. Boş sorular yanlış sayılır. Yine de göndermek için tekrar dokun.'; m.style.color = 'var(--orange)'; return; }
+      var score = ans.filter(function (a, i) { return a === QZ.questions[i].a; }).length;
+      var rec = { date: new Date().toISOString(), score: score, max: QZ.questions.length, ans: ans, secs: Math.round((Date.now() - t0) / 1000) };
+      L.update(function (s) { (s.quiz[qid] = s.quiz[qid] || []).push(rec); });
+      result(rec);
+    });
+  }
+
+  function result(rec) {
+    var s = L.load(), pc = Math.round(rec.score / rec.max * 100), ok = pc >= QZ.pass;
+    main.innerHTML = head('Sonuç') +
+      '<section class="card pad stack"><div class="score"><span class="score-num">%' + pc + '</span><div><b>' + rec.score + ' / ' + rec.max + ' doğru</b><p class="muted">' + (ok ? 'Geçtin. Etkinlik tamamlandı olarak işaretlendi.' : 'Geçme puanı %' + QZ.pass + '. Açıklamaları okuyup yeniden deneyebilirsin.') + '</p></div></div>' +
+      '<div class="hero-actions" style="margin:0"><button class="btn-line" type="button" id="again">Yeniden dene</button><a class="btn-line" href="' + back + '">Kurula dön</a></div></section>' +
+      (s.prefs.quizReview ? '<h2 class="sec-title">Yanıtların</h2>' + QZ.questions.map(function (qq, i) {
+        return '<section class="card q-card"><fieldset><legend>' + (i + 1) + '. ' + E(qq.q) + '</legend>' + qq.o.map(function (o, j) {
+          var cls = j === qq.a ? ' right' : (j === rec.ans[i] ? ' wrong' : '');
+          var lab = j === qq.a ? ' <span class="sr">(doğru yanıt)</span>' : (j === rec.ans[i] ? ' <span class="sr">(senin yanıtın, yanlış)</span>' : '');
+          return '<div class="opt' + cls + '">' + (j === qq.a ? I('check', 18) : '<span style="width:18px"></span>') + E(o) + lab + '</div>';
+        }).join('') + '</fieldset><p class="expl">' + E(qq.e) + '</p></section>';
+      }).join('') : '<p class="muted">Doğru yanıtların gösterimi profil ayarlarında kapalı.</p>');
+    document.getElementById('again').addEventListener('click', attempt);
+    window.scrollTo(0, 0);
+  }
+  intro();
+})();
+</script>
+</body>
+</html>

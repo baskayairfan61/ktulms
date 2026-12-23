@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notlar ve devam · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon, R = L.RULES;
+  L.shell('notlar');
+  var main = document.getElementById('main'), s = L.load();
+  function n(x) { return String(x).replace('.', ','); }
+  var TABS = [['kurul', 'Kurul notları'], ['sinav', 'Kısa sınavlar'], ['hasta', 'Sanal hasta'], ['devam', 'Devam']];
+
+  // ---- Kurul notları ----
+  var avg = L.kurulAverage(), k = L.currentKurul();
+  var need = Math.max(R.finalMin, Math.ceil((R.pass - avg * R.kurulWeight / 100) / (R.finalWeight / 100)));
+  var kurul =
+    '<div class="row">' +
+      '<div class="stat card"><div class="stat-label"><span class="c-accent">' + I('grade', 18) + '</span>Kurul ortalaman</div><div class="stat-value">' + n(avg) + ' <small>/ 100</small></div><div class="stat-foot">' + L.KURUL_HISTORY.length + ' kurul tamamlandı</div></div>' +
+      '<div class="stat card"><div class="stat-label"><span class="c-red">' + I('cal', 18) + '</span>Sıradaki kurul sınavı</div><div class="stat-value" style="font-size:1.375rem">' + E(k.short) + ' · ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long' }) + '</div><div class="stat-foot">' + Math.ceil((new Date(k.exam) - Date.now()) / 864e5) + ' gün kaldı</div></div>' +
+      '<div class="stat card"><div class="stat-label"><span class="c-green">' + I('star', 18) + '</span>Dönem sonu için gereken</div><div class="stat-value">' + need + ' <small>finalde en az</small></div><div class="stat-foot">Şu anki ortalamayla geçmek için</div></div>' +
+    '</div>' +
+    '<div class="note-box"><b>Değerlendirme kuralları (örnek yönetmelik).</b> Dönem notu = kurul ortalaması × %' + R.kurulWeight + ' + dönem sonu final sınavı × %' + R.finalWeight + '. Finalden en az ' + R.finalMin + ' alınmalı ve dönem notu en az ' + R.pass + ' olmalı. Her disiplinde %' + R.baraj + ' baraj uygulanır; barajın altında kalınan disiplin, final sınavında yeniden sorumlu olunan disiplin olarak işaretlenir. Fakültenin kendi yönetmeliği esastır.</div>' +
+    L.KURUL_HISTORY.map(function (h) {
+      var sc = L.kurulScore(h), fails = h.parts.filter(function (p) { return p[2] / p[1] * 100 < R.baraj; });
+      return '<section class="card pad stack"><div class="head-row"><div class="card-head"><h2>' + h.no + '. Kurul · ' + E(h.title) + '</h2><p>Sınav: ' + L.fmtDate(h.date, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div><span class="pill ' + (sc >= R.pass ? 'tag-green' : 'tag-orange') + '" style="font-size:1rem">' + n(sc) + '</span></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Disiplin</th><th scope="col" class="num">Soru</th><th scope="col" class="num">Doğru</th><th scope="col" class="num">Başarı</th></tr></thead><tbody>' +
+        h.parts.map(function (p) { var pc = Math.round(p[2] / p[1] * 100), low = pc < R.baraj; return '<tr><td>' + E(p[0]) + (low ? ' <span class="pill tag-red">Baraj altı</span>' : '') + '</td><td class="num">' + p[1] + '</td><td class="num">' + p[2] + '</td><td class="num">%' + pc + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + (fails.length ? '<div class="note-box warn-box">' + fails.map(function (f) { return E(f[0]); }).join(', ') + ' disiplininde baraj altında kaldın. Bu disiplinden final sınavında yeniden sorumlusun.</div>' : '') + '</section>';
+    }).join('') +
+    '<section class="card pad stack"><div class="head-row"><div class="card-head"><h2>4. Kurul · ' + E(k.title) + '</h2><p>Sınav: ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long', year: 'numeric' }) + '</p></div><span class="pill">Sınav bekleniyor</span></div></section>';
+
+  // ---- Kısa sınavlar ve ödevler ----
+  var g = L.grades(s);
+  var sinav = '<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Etkinlik</th><th scope="col">Kurul</th><th scope="col">Durum</th><th scope="col" class="num">Puan</th></tr></thead><tbody>' +
+    g.map(function (r) { return '<tr><td><a href="' + L.itemHref(r.item, r.course) + '">' + E(r.item.title) + '</a><br><small class="muted">' + r.kind + '</small></td><td>' + E(r.course.short) + '</td><td>' + E(r.detail) + '</td><td class="num">' + (r.pct == null ? '–' : '<span class="pill ' + (r.pct >= 60 ? 'tag-green' : 'tag-orange') + '">%' + r.pct + '</span>') + '</td></tr>'; }).join('') +
+    '</tbody></table></div></section><p class="muted" style="font-size:.875rem;padding:0 4px">Kısa sınavlar biçimlendiricidir; kurul notuna katılmaz. Ödevler öğretim üyesince puanlanır.</p>';
+
+  // ---- Sanal hasta ----
+  var an = s.anamnez.slice().reverse();
+  var avgCov = an.length ? Math.round(an.reduce(function (a, b) { return a + b.coverage; }, 0) / an.length) : 0;
+  var hasta = an.length ?
+    '<div class="row"><div class="stat card"><div class="stat-label"><span class="c-accent">' + I('steth', 18) + '</span>Görüşme sayısı</div><div class="stat-value">' + an.length + '</div></div><div class="stat card"><div class="stat-label"><span class="c-green">' + I('check', 18) + '</span>Ortalama kapsam</div><div class="stat-value">%' + avgCov + '</div><div class="bar"><i style="width:' + avgCov + '%"></i></div></div></div>' +
+    '<ul class="list group">' + an.map(function (a) { return '<li><a class="li" href="anamnez.html' + (a.fixed ? '?vaka=' + encodeURIComponent(a.caseId) : '') + '"><span class="li-ic c-' + (a.coverage >= 80 ? 'green' : a.coverage >= 60 ? 'accent' : 'orange') + '">' + I('steth') + '</span><span class="li-body"><b>' + E(a.name) + ' · ' + E(a.info || '') + '</b><span>' + L.fmtRel(a.date) + ' · ' + a.questions + ' soru · ' + E(a.time || '') + (a.dx ? ' · Tanı: ' + E(a.dx) : '') + '</span></span><span class="pill ' + (a.coverage >= 80 ? 'tag-green' : a.coverage >= 60 ? 'tag-blue' : 'tag-orange') + '">%' + a.coverage + '</span>' + I('chev', 16) + '</a></li>'; }).join('') + '</ul>'
+    : '<section class="card pad stack"><p class="empty">Henüz bitirilmiş bir sanal hasta görüşmen yok. Görüşmeyi “Anamnezi bitir” ile tamamladığında kapsam puanın burada ve beceri karnende görünür.</p><a class="btn-blue" href="anamnez.html" style="align-self:center">Sanal hasta ile görüş</a></section>';
+
+  // ---- Devam ----
+  var devam = '<div class="note-box"><b>Devam zorunluluğu.</b> Teorik derslerin en az %' + R.attT + '’ine, pratik ve laboratuvar uygulamalarının en az %' + R.attP + '’ine katılmak zorunludur. Sınırı aşan öğrenci o kurulun sınavına giremez. Sağlık raporlu devamsızlıklar da toplam süreye sayılır.</div>' +
+    '<section class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Ders / kurul</th><th scope="col">Tür</th><th scope="col" class="num">Katılım</th><th scope="col" class="num">Oran</th><th scope="col" class="num">Kalan hak</th></tr></thead><tbody>' +
+    L.COURSES.map(function (c) {
+      var a = L.attendance(c);
+      return [['t', 'Teorik'], ['p', 'Pratik']].map(function (kk, i) {
+        var x = a[kk[0]]; if (!x.plan) return '';
+        return '<tr>' + (i === 0 || !a.t.plan ? '<td rowspan="' + (a.t.plan && a.p.plan ? 2 : 1) + '"><a href="dersler.html?id=' + c.id + '">' + E(c.title) + '</a></td>' : '') + '<td>' + kk[1] + ' (en az %' + x.limit + ')</td><td class="num">' + (x.held ? x.attended + ' / ' + x.held + ' sa' : 'Başlamadı') + '</td><td class="num">' + (x.held ? '%' + x.pct : '–') + '</td><td class="num">' + (x.held ? '<span class="pill ' + (x.risk ? 'tag-orange' : 'tag-green') + '">' + Math.max(0, x.left) + ' sa</span>' : x.allowed + ' sa') + '</td></tr>';
+      }).join('');
+    }).join('') + '</tbody></table></div></section>';
+
+  var panes = { kurul: kurul, sinav: sinav, hasta: hasta, devam: devam };
+  var start = (location.hash || '#kurul').slice(1); if (!panes[start]) start = 'kurul';
+  main.innerHTML = '<header class="page-head"><div><h1>Notlar ve devam</h1><p>' + E(L.PROFILE.name) + ' · ' + E(L.PROFILE.no) + ' · ' + E(L.PROFILE.term) + '</p></div></header>' +
+    '<div class="seg" role="tablist" aria-label="Bölümler">' + TABS.map(function (t) { return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="p-' + t[0] + '" aria-selected="' + (t[0] === start) + '" tabindex="' + (t[0] === start ? 0 : -1) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    TABS.map(function (t) { return '<div class="stack" role="tabpanel" id="p-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (t[0] === start ? '' : ' hidden') + '>' + panes[t[0]] + '</div>'; }).join('');
+  var tabs = main.querySelectorAll('[role="tab"]');
+  function pick(name, focus) {
+    tabs.forEach(function (b) { var on = b.id === 'tab-' + name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    main.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'p-' + name; });
+    history.replaceState(null, '', '#' + name);
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(b.id.slice(4)); });
+    b.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { pick(tabs[(i + d + tabs.length) % tabs.length].id.slice(4), true); e.preventDefault(); } });
+  });
+})();
+</script>
+</body>
+</html>

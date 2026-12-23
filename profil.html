@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profil ve danışman · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon, P = L.PROFILE;
+  L.shell('profil');
+  var main = document.getElementById('main');
+
+  function render() {
+    var s = L.load(), earned = L.BADGES.filter(function (b) { return b.test(s); }).length;
+    var meet = L.SESSIONS.filter(function (x) { return x.id === 's7'; })[0];
+    var kp = L.karneProgress(s);
+    main.innerHTML =
+      '<header class="page-head"><div><h1>Profil</h1><p>Akademik bilgiler, danışmanlık, rozetler ve ayarlar</p></div></header>' +
+      '<div class="row">' +
+        '<section class="panel card" aria-labelledby="h-me"><div style="display:flex;gap:16px;align-items:center"><span class="avatar-lg" aria-hidden="true">' + P.name.split(' ').map(function (w) { return w[0]; }).join('') + '</span><div class="card-head"><h2 id="h-me">' + E(P.name) + '</h2><p>' + E(P.faculty) + ' · ' + E(P.term) + ' öğrencisi</p></div></div>' +
+          '<ul class="list">' +
+            '<li><div class="li"><span class="li-body"><span>Öğrenci numarası</span><b>' + E(P.no) + '</b></span></div></li>' +
+            '<li><div class="li"><span class="li-body"><span>Gruplar</span><b>' + E(P.group) + '</b></span></div></li>' +
+            '<li><div class="li"><span class="li-body"><span>Kurul ortalaması · Beceri karnesi</span><b>' + String(L.kurulAverage()).replace('.', ',') + ' · %' + kp.pct + '</b></span></div></li>' +
+          '</ul></section>' +
+        '<section class="panel card" aria-labelledby="h-adv"><div class="card-head"><h2 id="h-adv">Danışman öğretim üyesi</h2><p>Akademik ve kişisel konularda ilk başvuracağın kişi</p></div>' +
+          '<div class="li" style="padding:0"><span class="li-ic c-green">' + I('user') + '</span><span class="li-body"><b>' + E(P.advisor) + '</b><span>' + E(P.advisorDept) + '</span></span></div>' +
+          (meet ? '<div class="note-box"><b>Sıradaki görüşme:</b> ' + L.fmtRel(meet.start) + ' · ' + E(meet.where.split('·').pop().trim()) + '</div>' : '') +
+          (s.messages.length ? '<p class="muted" style="font-size:.875rem">Gönderilen mesaj: ' + s.messages.length + ' · son: ' + L.fmtRel(s.messages[s.messages.length - 1].date) + '</p>' : '') +
+          '<button class="btn-line" type="button" id="msg">Danışmana mesaj yaz</button></section>' +
+      '</div>' +
+      '<h2 class="sec-title">Rozetler</h2><p class="sec-sub">' + earned + ' / ' + L.BADGES.length + ' rozet kazanıldı</p>' +
+      '<section class="card pad"><div class="badges">' + L.BADGES.map(function (b) { var ok = b.test(s); return '<div class="badge' + (ok ? '' : ' locked') + '"><span class="medal" aria-hidden="true">' + I(ok ? 'star' : 'check', 26) + '</span><b>' + E(b.title) + '</b><span>' + E(b.desc) + '</span><span class="pill ' + (ok ? 'tag-green' : '') + '">' + (ok ? 'Kazanıldı' : 'Kilitli') + '</span></div>'; }).join('') + '</div></section>' +
+      '<h2 class="sec-title">Ayarlar</h2>' +
+      '<ul class="list group">' +
+        '<li><label class="toggle-row"><span>Teslim tarihi hatırlatmaları<br><small class="muted">Son 3 gün kalan ödev ve sınavlar bildirimlerde görünür</small></span><input type="checkbox" class="switch" data-pref="remind"' + (s.prefs.remind ? ' checked' : '') + '></label></li>' +
+        '<li style="border-top:1px solid var(--sep)"><label class="toggle-row"><span>Kısa sınav sonrası doğru yanıtları göster</span><input type="checkbox" class="switch" data-pref="quizReview"' + (s.prefs.quizReview ? ' checked' : '') + '></label></li>' +
+        '<li style="border-top:1px solid var(--sep)"><div class="toggle-row"><span>Görünüm<br><small class="muted">Açık ve koyu görünüm cihazının ayarını izler</small></span></div></li>' +
+      '</ul>' +
+      '<h2 class="sec-title">Verilerin</h2>' +
+      '<section class="card pad stack"><p class="muted" style="font-size:.9375rem">Bu prototipte ilerlemen, notların ve kayıtların yalnızca bu tarayıcıda saklanır. Sunucuya gönderilmez. Gerçek kullanımda veriler KVKK kapsamında fakülte sunucusunda tutulur.</p>' +
+        '<div class="hero-actions" style="margin:0"><button class="btn-line" type="button" id="exp">Verilerimi indir (JSON)</button><button class="btn-red" type="button" id="wipe">Verilerimi sıfırla</button></div></section>';
+  }
+
+  main.addEventListener('change', function (e) {
+    var t = e.target.closest('[data-pref]'); if (!t) return;
+    L.update(function (s) { s.prefs[t.getAttribute('data-pref')] = t.checked; });
+    L.toast('Ayar kaydedildi.');
+  });
+  main.addEventListener('click', function (e) {
+    if (e.target.closest('#msg')) {
+      var d = L.sheet('Danışmana mesaj', '<form id="mf" class="stack"><p class="muted">Alıcı: ' + E(P.advisor) + '</p><div class="field"><label for="m-s">Konu</label><select id="m-s"><option>Görüşme randevusu</option><option>Devamsızlık / mazeret</option><option>Ders ve sınav planlama</option><option>Kişisel konu</option></select></div><div class="field"><label for="m-b">Mesaj</label><textarea id="m-b" required maxlength="2000"></textarea></div><button class="btn-blue" type="submit">Gönder</button></form>');
+      d.querySelector('#mf').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        L.update(function (s) { s.messages.push({ date: new Date().toISOString(), subject: d.querySelector('#m-s').value, body: d.querySelector('#m-b').value.trim() }); });
+        d.close(); render(); L.toast('Mesaj kaydedildi. Prototipte e-posta gönderilmez.');
+      });
+    }
+    if (e.target.closest('#exp')) {
+      var blob = new Blob([JSON.stringify(L.load(), null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aisaha-verilerim.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }
+    if (e.target.closest('#wipe')) {
+      var w = L.sheet('Veriler sıfırlansın mı?', '<p>Tamamlanan etkinlikler, sınav denemeleri, ödevler, sanal hasta sonuçları ve beceri karnesi kayıtların bu tarayıcıdan silinir. Bu işlem geri alınamaz.</p><div class="hero-actions" style="margin:0"><button class="btn-line" type="button" id="no">Vazgeç</button><button class="btn-red" type="button" id="yes">Sıfırla</button></div>');
+      w.querySelector('#no').addEventListener('click', function () { w.close(); });
+      w.querySelector('#yes').addEventListener('click', function () { localStorage.removeItem('aisaha-lms-v1'); w.close(); render(); L.toast('Veriler sıfırlandı.'); });
+    }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

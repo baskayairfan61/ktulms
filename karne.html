@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beceri karnesi · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('karne');
+  var main = document.getElementById('main');
+  function skill(id) { return L.SKILLS.filter(function (k) { return k.id === id; })[0]; }
+
+  function render() {
+    var s = L.load(), kp = L.karneProgress(s), groups = [];
+    L.SKILLS.forEach(function (k) { if (groups.indexOf(k.group) < 0) groups.push(k.group); });
+    var pending = s.log.filter(function (l) { return l.status === 'bekliyor'; }).length;
+    var recent = s.log.slice().sort(function (a, b) { return new Date(b.date) - new Date(a.date); }).slice(0, 8);
+    main.innerHTML =
+      '<header class="page-head"><div><h1>Beceri karnesi</h1><p>UÇEP-2020 Temel Hekimlik Uygulamaları · ' + E(L.PROFILE.term) + ' hedefleri</p></div><button class="btn-blue" type="button" data-add>' + I('plus', 18) + 'Uygulama kaydet</button></header>' +
+      '<div class="row">' +
+        '<div class="stat card"><div class="stat-label"><span class="c-green">' + I('task', 18) + '</span>Dönem hedefi</div><div class="stat-value">%' + kp.pct + '</div><div class="bar"><i style="width:' + kp.pct + '%"></i></div><div class="stat-foot">' + kp.done + ' / ' + kp.total + ' onaylı uygulama</div></div>' +
+        '<div class="stat card"><div class="stat-label"><span class="c-orange">' + I('cal', 18) + '</span>Onay bekleyen</div><div class="stat-value">' + pending + '</div><div class="stat-foot">Sorumlu öğretim üyesi onaylayınca sayılır</div></div>' +
+        '<div class="stat card"><div class="stat-label"><span class="c-accent">' + I('steth', 18) + '</span>Sanal hastadan öykü</div><div class="stat-value">' + s.anamnez.filter(function (a) { return a.coverage >= 60; }).length + '</div><div class="stat-foot">Kapsamı %60 ve üzeri görüşmeler otomatik sayılır</div></div>' +
+      '</div>' +
+      '<div class="note-box"><b>Düzeyler:</b> ' + Object.keys(L.LEVELS).map(function (k) { return 'Düzey ' + k + ' – ' + L.LEVELS[k]; }).join(' · ') + '. Hedef sayılar örnektir; fakülte kendi karnesini tanımlar.</div>' +
+      groups.map(function (g) {
+        return '<h2 class="sec-title">' + E(g) + '</h2><ul class="list group">' + L.SKILLS.filter(function (k) { return k.group === g; }).map(function (k) {
+          var c = L.skillCount(k.id, s), p = L.skillPending(k.id, s), pct = Math.min(100, Math.round(c / k.target * 100)), done = c >= k.target;
+          return '<li><button type="button" class="li" data-skill="' + k.id + '"><span class="li-ic c-' + (done ? 'green' : 'accent') + '">' + I(done ? 'check' : 'task') + '</span><span class="li-body"><b>' + E(k.title) + '</b><span class="li-meta"><span class="pill">Düzey ' + k.level + '</span><span>' + Math.min(c, k.target) + ' / ' + k.target + ' onaylı</span>' + (p ? '<span class="pill tag-orange">' + p + ' onay bekliyor</span>' : '') + (k.auto ? '<span class="pill tag-blue">Sanal hasta sayılır</span>' : '') + '</span><span class="bar" style="margin-top:6px" aria-hidden="true"><i style="width:' + pct + '%"></i></span></span>' + I('chev', 16) + '</button></li>';
+        }).join('') + '</ul>';
+      }).join('') +
+      '<h2 class="sec-title">Son kayıtlar</h2>' + (recent.length ? '<ul class="list group">' + recent.map(logRow).join('') + '</ul>' : '<p class="empty">Kayıt yok.</p>');
+  }
+  function logRow(l) {
+    var k = skill(l.skill);
+    return '<li><div class="li"><span class="li-body"><b>' + E(k ? k.title : l.skill) + '</b><span>' + L.fmtDate(l.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + E(l.place) + ' · ' + E(l.sup) + (l.note ? ' · ' + E(l.note) : '') + '</span></span><span class="pill ' + (l.status === 'onay' ? 'tag-green' : 'tag-orange') + '">' + (l.status === 'onay' ? 'Onaylandı' : 'Onay bekliyor') + '</span>' +
+      (l.status === 'bekliyor' ? '<button type="button" class="btn-line" data-del="' + l.id + '" aria-label="Bu kaydı geri çek">Geri çek</button>' : '') + '</div></li>';
+  }
+
+  function skillSheet(id) {
+    var s = L.load(), k = skill(id), logs = s.log.filter(function (l) { return l.skill === id; });
+    var c = L.skillCount(id, s);
+    var d = L.sheet(k.title, '<div class="note-box"><b>Düzey ' + k.level + ':</b> ' + E(L.LEVELS[k.level]) + '. Hedef: ' + k.target + ' onaylı uygulama. Şu an: ' + Math.min(c, k.target) + '.</div>' +
+      (k.auto ? '<p class="muted">Kapsamı %60 ve üzeri sanal hasta görüşmelerin bu beceriye otomatik eklenir (' + s.anamnez.filter(function (a) { return a.coverage >= 60; }).length + ' görüşme).</p>' : '') +
+      (logs.length ? '<ul class="list group" style="background:var(--surface-2)">' + logs.map(logRow).join('') + '</ul>' : '<p class="empty">Bu beceri için henüz kayıt yok.</p>') +
+      '<button class="btn-blue" type="button" id="add-here">Bu beceri için uygulama kaydet</button>');
+    d.querySelector('#add-here').addEventListener('click', function () { d.close(); addSheet(id); });
+    d.addEventListener('click', onDel);
+  }
+
+  function addSheet(pre) {
+    var today = new Date(), ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    var d = L.sheet('Uygulama kaydet', '<form id="lf" class="stack">' +
+      '<div class="field"><label for="l-s">Beceri</label><select id="l-s">' + L.SKILLS.filter(function (k) { return !k.auto; }).map(function (k) { return '<option value="' + k.id + '"' + (k.id === pre ? ' selected' : '') + '>' + E(k.title) + ' (Düzey ' + k.level + ')</option>'; }).join('') + '</select></div>' +
+      '<div class="row-2"><div class="field"><label for="l-d">Tarih</label><input id="l-d" type="date" required max="' + ds + '" value="' + ds + '"></div><div class="field"><label for="l-p">Ortam</label><select id="l-p">' + L.PLACES.slice(0, 3).map(function (p) { return '<option>' + E(p) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="field"><label for="l-u">Sorumlu öğretim üyesi</label><select id="l-u">' + L.SUPERVISORS.map(function (p) { return '<option>' + E(p) + '</option>'; }).join('') + '</select><small>Kayıt bu kişinin onayına gönderilir.</small></div>' +
+      '<div class="field"><label for="l-n">Not (isteğe bağlı)</label><input id="l-n" maxlength="120" placeholder="Örn. ilk denemede başarılı"></div>' +
+      '<button class="btn-blue" type="submit">Onaya gönder</button></form>');
+    d.querySelector('#lf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var dt = new Date(d.querySelector('#l-d').value + 'T12:00');
+      L.update(function (s) { s.log.push({ id: 'L' + Date.now(), skill: d.querySelector('#l-s').value, date: dt.toISOString(), place: d.querySelector('#l-p').value, sup: d.querySelector('#l-u').value, note: d.querySelector('#l-n').value.trim(), status: 'bekliyor' }); });
+      d.close(); render(); L.toast('Kayıt onaya gönderildi.');
+    });
+  }
+  function onDel(e) {
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var id = b.getAttribute('data-del');
+    L.update(function (s) { s.log = s.log.filter(function (l) { return l.id !== id; }); });
+    var dlg = b.closest('dialog'); if (dlg) dlg.close();
+    render(); L.toast('Kayıt geri çekildi.');
+  }
+  main.addEventListener('click', function (e) {
+    if (e.target.closest('[data-add]')) return addSheet();
+    var k = e.target.closest('[data-skill]'); if (k) return skillSheet(k.getAttribute('data-skill'));
+    onDel(e);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

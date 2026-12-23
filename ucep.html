@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UÇEP çekirdek program · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script src="ucep.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, U = UCEP, E = L.esc, I = L.icon;
+  L.shell('ucep');
+  var main = document.getElementById('main'), s = L.load(), seen = U.seen(s);
+  var filt = { sys: '', lvl: '' };
+
+  function dxRow(d) {
+    var sn = seen[d.id], sys = U.system(d.system);
+    return '<li class="dx-row" id="' + d.id + '"><a class="li" href="anamnez.html?dx=' + d.id + '"><span class="li-ic c-' + (sn ? 'green' : 'accent') + '">' + I(sn ? 'check' : 'steth') + '</span><span class="li-body"><b>' + E(d.title) + (d.star ? ' <span class="muted" aria-label="eğitim boyunca tekrar edilmeli">*</span>' : '') + '</b><span class="li-meta"><span>' + E(sys.title) + '</span>' + d.levels.map(U.badge).join('') + (sn ? '<span class="pill tag-green">' + sn.n + ' görüşme · en iyi %' + sn.best + '</span>' : '') + '</span></span><span class="pill tag-blue" aria-hidden="true">Vaka aç</span></a></li>';
+  }
+  function dxList() {
+    var list = U.DISEASES.filter(function (d) { return (!filt.sys || d.system === filt.sys) && (!filt.lvl || d.levels.indexOf(filt.lvl) >= 0); });
+    var done = list.filter(function (d) { return seen[d.id]; }).length;
+    return '<p class="muted" style="font-size:.9375rem;padding:0 4px">' + list.length + ' hastalık · ' + done + ' tanesini sanal hastada görüştün</p>' +
+      (list.length ? '<ul class="list group">' + list.map(dxRow).join('') + '</ul>' : '<p class="empty">Bu filtreye uyan hastalık yok.</p>');
+  }
+
+  var total = U.DISEASES.length, seenN = U.DISEASES.filter(function (d) { return seen[d.id]; }).length;
+  var hastalik =
+    '<div class="row">' +
+      '<div class="stat card"><div class="stat-label"><span class="c-accent">' + I('steth', 18) + '</span>Görüşülen çekirdek hastalık</div><div class="stat-value">' + seenN + ' <small>/ ' + total + '</small></div><div class="bar" aria-hidden="true"><i style="width:' + Math.round(seenN / total * 100) + '%"></i></div><div class="stat-foot">AI-SAHA\'da vakası olan UÇEP hastalıkları</div></div>' +
+      '<div class="stat card"><div class="stat-label"><span class="c-red">' + I('heart', 18) + '</span>Acil (A) düzeyli</div><div class="stat-value">' + U.DISEASES.filter(function (d) { return d.levels.indexOf('A') >= 0 && seen[d.id]; }).length + ' <small>/ ' + U.DISEASES.filter(function (d) { return d.levels.indexOf('A') >= 0; }).length + '</small></div><div class="stat-foot">Hekimin ilk müdahaleyi yapması beklenenler</div></div>' +
+    '</div>' +
+    '<section class="card pad stack" aria-labelledby="h-lv"><div class="card-head"><h2 id="h-lv">Öğrenim düzeyleri</h2><p>UÇEP-2020 her çekirdek hastalık için mezunun ulaşması gereken düzeyi tanımlar</p></div>' +
+      '<dl class="lvl-legend">' + Object.keys(U.LEVELS).map(function (l) { return '<dt>' + U.badge(l) + '</dt><dd><b style="color:var(--label)">' + U.LEVELS[l][0] + ':</b> ' + U.LEVELS[l][1] + '</dd>'; }).join('') + '</dl>' +
+      '<p class="muted" style="font-size:.875rem">* işaretli hastalıklar eğitim boyunca farklı dönemlerde tekrar ele alınmalıdır.</p></section>' +
+    '<div class="row-2"><div class="field"><label for="f-sys">Sistem</label><select id="f-sys"><option value="">Tüm sistemler</option>' + U.SYSTEMS.map(function (x) { return '<option value="' + x[0] + '">' + E(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-lvl">Düzey</label><select id="f-lvl"><option value="">Tüm düzeyler</option>' + Object.keys(U.LEVELS).map(function (l) { return '<option value="' + l + '">' + l + ' · ' + U.LEVELS[l][0] + '</option>'; }).join('') + '</select></div></div>' +
+    '<div id="dx-list" class="stack">' + dxList() + '</div>';
+
+  var semptom =
+    '<div class="note-box">UÇEP\'te her klinik semptom ve bulgu, ayırıcı tanıda düşünülmesi gereken çekirdek hastalıklarla eşleştirilir. Aşağıda AI-SAHA\'da vakası bulunan eşleşmeler var; bir hastalığa dokununca o tanıyla yeni bir sanal hasta açılır.</div>' +
+    '<ul class="list group">' + U.SYMPTOMS.map(function (x) {
+      return '<li><div class="li" style="align-items:flex-start"><span class="li-ic c-purple">' + I('search') + '</span><span class="li-body"><b>' + E(x.title) + '</b><span class="chip-row" style="margin-top:6px">' + x.dx.map(function (id) { var d = U.byId(id); return '<a class="pill' + (seen[id] ? ' tag-green' : '') + '" href="anamnez.html?dx=' + id + '">' + (seen[id] ? I('check', 14) : '') + E(d.title) + '</a>'; }).join('') + '</span></span></div></li>';
+    }).join('') + '</ul>';
+
+  var groups = [];
+  L.SKILLS.forEach(function (k) { if (groups.indexOf(k.group) < 0) groups.push(k.group); });
+  var beceri =
+    '<div class="note-box"><b>Temel Hekimlik Uygulamaları</b> (UÇEP-2020 Tablo 2.4) mezunun yapabilmesi gereken uygulamaları ve düzeyini belirtir. ' + Object.keys(L.LEVELS).map(function (k) { return '<b>' + k + '</b> ' + L.LEVELS[k].toLocaleLowerCase('tr-TR'); }).join(' · ') + '. Kayıt ve onay <a href="karne.html">beceri karnesinden</a> yapılır.</div>' +
+    groups.map(function (g) {
+      return '<h2 class="sec-title">' + E(g) + '</h2><ul class="list group">' + L.SKILLS.filter(function (k) { return k.group === g; }).map(function (k) {
+        var c = Math.min(k.target, L.skillCount(k.id, s));
+        return '<li><a class="li" href="karne.html"><span class="li-body"><b>' + E(k.title) + '</b><span class="li-meta"><span class="pill">Düzey ' + k.level + '</span><span>' + c + ' / ' + k.target + ' onaylı</span></span></span>' + I('chev', 16) + '</a></li>';
+      }).join('') + '</ul>';
+    }).join('');
+
+  var yetkinlik =
+    '<div class="note-box">UÇEP-2020 mezunun yetkinliklerini 3 alanda 8 yetkinlik olarak tanımlar. Aşağıda her yetkinliğin AI-SAHA\'da hangi etkinliklerle desteklendiği görülür; desteklenmeyenler fakültedeki diğer programlarla (ör. DSBB dersleri, saha çalışmaları) kazanılır.</div>' +
+    U.UYYB.map(function (a) {
+      return '<h2 class="sec-title">' + E(a.area) + '</h2><ul class="list group">' + a.items.map(function (y) {
+        return '<li><div class="li" style="align-items:flex-start"><span class="li-ic c-' + (y.where.length ? 'accent' : 'purple') + '" style="font-weight:700;font-size:.875rem">' + y.no + '</span><span class="li-body"><b>' + E(y.title) + '</b>' + (y.where.length ? '<span class="comp-where">' + y.where.map(function (w) { return '<a class="pill tag-blue" href="' + w[0] + '">' + E(w[1]) + '</a>'; }).join('') + '</span>' : '<span>AI-SAHA dışında, fakülte programında kazanılır</span>') + '</span></div></li>';
+      }).join('') + '</ul>';
+    }).join('');
+
+  var TABS = [['hastalik', 'Çekirdek hastalıklar'], ['semptom', 'Semptomdan tanıya'], ['beceri', 'Temel uygulamalar'], ['yetkinlik', 'Mezun yetkinlikleri']];
+  var panes = { hastalik: hastalik, semptom: semptom, beceri: beceri, yetkinlik: yetkinlik };
+  var hash = (location.hash || '').slice(1), focusDx = U.byId(hash) ? hash : null;
+  var start = panes[hash] ? hash : 'hastalik';
+  main.innerHTML = '<header class="page-head"><div><h1>UÇEP-2020 çekirdek program</h1><p>Mezuniyet Öncesi Tıp Eğitimi Ulusal Çekirdek Eğitim Programı · fakülte programlarının %70–75\'ini oluşturur</p></div></header>' +
+    '<div class="seg" role="tablist" aria-label="Bölümler">' + TABS.map(function (t) { return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="p-' + t[0] + '" aria-selected="' + (t[0] === start) + '" tabindex="' + (t[0] === start ? 0 : -1) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    TABS.map(function (t) { return '<div class="stack" role="tabpanel" id="p-' + t[0] + '" aria-labelledby="tab-' + t[0] + '"' + (t[0] === start ? '' : ' hidden') + '>' + panes[t[0]] + '</div>'; }).join('');
+
+  var tabs = main.querySelectorAll('[role="tab"]');
+  function pick(name, focus) {
+    tabs.forEach(function (b) { var on = b.id === 'tab-' + name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    main.querySelectorAll('[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== 'p-' + name; });
+    history.replaceState(null, '', '#' + name);
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(b.id.slice(4)); });
+    b.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { pick(tabs[(i + d + tabs.length) % tabs.length].id.slice(4), true); e.preventDefault(); } });
+  });
+  function refilter() { filt.sys = document.getElementById('f-sys').value; filt.lvl = document.getElementById('f-lvl').value; document.getElementById('dx-list').innerHTML = dxList(); }
+  document.getElementById('f-sys').addEventListener('change', refilter);
+  document.getElementById('f-lvl').addEventListener('change', refilter);
+  if (focusDx) { var row = document.getElementById(focusDx); if (row) row.scrollIntoView({ block: 'center' }); }
+})();
+</script>
+</body>
+</html>

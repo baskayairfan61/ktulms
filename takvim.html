@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Takvim · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('takvim');
+  var main = document.getElementById('main');
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var view = new Date(today.getFullYear(), today.getMonth(), 1), sel = new Date(today);
+  var KIND = { exam: ['Kurul sınavı', 'var(--red)', 'tag-red'], due: ['Teslim', 'var(--orange)', 'tag-orange'], session: ['Ders / oturum', 'var(--accent)', 'tag-blue'], own: ['Kişisel', 'var(--purple)', 'tag-purple'] };
+  function key(d) { d = new Date(d); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+
+  function evRow(e) {
+    var k = KIND[e.kind], sub = [e.where, e.course ? e.course.short : ''].filter(Boolean).join(' · ');
+    var body = '<div class="event-body" style="--ev:' + k[1] + '"><b>' + E(e.title) + '</b>' + (sub ? '<span>' + E(sub) + '</span>' : '') + '<span class="pill ' + (e.done ? 'tag-green' : k[2]) + '">' + (e.done ? 'Tamamlandı' : k[0]) + '</span></div>';
+    var time = '<time>' + (e.kind === 'due' ? 'Son' : L.fmtTime(e.date)) + '</time>';
+    if (e.href) return '<a class="event" href="' + e.href + '" style="color:inherit">' + time + body + '</a>';
+    if (e.kind === 'own') return '<div class="event">' + time + body + '<button type="button" class="btn-line" data-del="' + e.id + '" aria-label="' + E(e.title) + ' etkinliğini sil" style="align-self:center">Sil</button></div>';
+    return '<div class="event">' + time + body + '</div>';
+  }
+
+  function render() {
+    var s = L.load(), evs = L.events(s), by = {};
+    evs.forEach(function (e) { (by[key(e.date)] = by[key(e.date)] || []).push(e); });
+    var first = new Date(view), offset = (first.getDay() + 6) % 7, start = new Date(first); start.setDate(1 - offset);
+    var cells = '';
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      var list = by[key(d)] || [], out = d.getMonth() !== view.getMonth();
+      if (i === 35 && out) break;
+      var kinds = []; list.forEach(function (e) { if (kinds.indexOf(e.kind) < 0) kinds.push(e.kind); });
+      var label = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + (list.length ? ', ' + list.length + ' etkinlik' : '');
+      cells += '<button type="button" data-d="' + d.toISOString() + '" class="' + (out ? 'out ' : '') + (key(d) === key(today) ? 'today' : '') + '" aria-pressed="' + (key(d) === key(sel)) + '" aria-label="' + label + '">' + d.getDate() + '<span class="dots">' + kinds.slice(0, 3).map(function (k) { return '<i class="' + k + '"></i>'; }).join('') + '</span></button>';
+    }
+    var dayList = by[key(sel)] || [];
+    var upcoming = evs.filter(function (e) { var t = new Date(e.date); return t >= today && (t - today) / 864e5 <= 21; }).slice(0, 12);
+    main.innerHTML =
+      '<header class="page-head"><div><h1>Takvim</h1><p>Ders programı, PDÖ oturumları, kurul sınavları ve teslim tarihleri</p></div><button class="btn-blue" type="button" id="add">' + I('plus', 18) + 'Etkinlik ekle</button></header>' +
+      '<div class="row">' +
+        '<section class="card" style="flex:1 1 380px" aria-label="Aylık takvim">' +
+          '<div class="cal-head"><h2 id="mon">' + view.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) + '</h2><button class="cal-nav" type="button" id="prev" aria-label="Önceki ay">' + I('back') + '</button><button class="cal-nav" type="button" id="next" aria-label="Sonraki ay">' + I('chev') + '</button></div>' +
+          '<div class="cal">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(function (d) { return '<span class="dow" aria-hidden="true">' + d + '</span>'; }).join('') + cells + '</div>' +
+          '<div class="legend">' + Object.keys(KIND).map(function (k) { return '<span><i style="background:' + KIND[k][1] + '"></i>' + KIND[k][0] + '</span>'; }).join('') + '</div>' +
+        '</section>' +
+        '<section class="panel card" style="gap:8px" aria-labelledby="h-day"><div class="card-head"><h2 id="h-day">' + sel.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }) + '</h2><p>' + (dayList.length ? dayList.length + ' etkinlik' : 'Bu gün için kayıtlı etkinlik yok') + '</p></div>' + dayList.map(evRow).join('') + '</section>' +
+      '</div>' +
+      '<h2 class="sec-title">Önümüzdeki 3 hafta</h2><section class="card pad" style="padding-top:8px">' + (upcoming.length ? upcoming.map(function (e) { return '<div style="font-size:.8125rem;font-weight:600;color:var(--label-2);padding-top:12px">' + L.fmtDate(e.date, { day: 'numeric', month: 'long', weekday: 'long' }) + '</div>' + evRow(e); }).join('') : '<p class="empty">Yaklaşan etkinlik yok.</p>') + '</section>';
+  }
+
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-d]'); if (b) { sel = new Date(b.getAttribute('data-d')); if (sel.getMonth() !== view.getMonth()) view = new Date(sel.getFullYear(), sel.getMonth(), 1); render(); var nb = main.querySelector('[aria-pressed="true"]'); if (nb) nb.focus(); return; }
+    if (e.target.closest('#prev')) { view.setMonth(view.getMonth() - 1); render(); main.querySelector('#prev').focus(); return; }
+    if (e.target.closest('#next')) { view.setMonth(view.getMonth() + 1); render(); main.querySelector('#next').focus(); return; }
+    var del = e.target.closest('[data-del]'); if (del) { var did = del.getAttribute('data-del'); L.update(function (s) { s.events = s.events.filter(function (x) { return x.id !== did; }); }); render(); L.toast('Etkinlik silindi.'); return; }
+    if (e.target.closest('#add')) addSheet();
+  });
+
+  function addSheet() {
+    var ds = sel.getFullYear() + '-' + String(sel.getMonth() + 1).padStart(2, '0') + '-' + String(sel.getDate()).padStart(2, '0');
+    var d = L.sheet('Etkinlik ekle', '<form id="ef" class="stack">' +
+      '<div class="field"><label for="e-t">Başlık</label><input id="e-t" required maxlength="80" placeholder="Örn. PDÖ grubu kaynak tarama"></div>' +
+      '<div class="row-2"><div class="field"><label for="e-d">Tarih</label><input id="e-d" type="date" required value="' + ds + '"></div><div class="field"><label for="e-h">Saat</label><input id="e-h" type="time" required value="18:00"></div></div>' +
+      '<div class="field"><label for="e-n">Yer veya not (isteğe bağlı)</label><input id="e-n" maxlength="80"></div>' +
+      '<p class="muted" style="font-size:.875rem">Kişisel etkinlikler yalnızca sana görünür.</p><button class="btn-blue" type="submit">Ekle</button></form>');
+    d.querySelector('#e-t').focus();
+    d.querySelector('#ef').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var dt = new Date(d.querySelector('#e-d').value + 'T' + d.querySelector('#e-h').value);
+      if (isNaN(dt)) return;
+      L.update(function (s) { s.events.push({ id: 'e' + Date.now(), title: d.querySelector('#e-t').value.trim(), date: dt.toISOString(), note: d.querySelector('#e-n').value.trim() }); });
+      sel = new Date(dt); sel.setHours(0, 0, 0, 0); view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+      d.close(); render(); L.toast('Etkinlik eklendi.');
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

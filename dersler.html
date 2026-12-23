@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ders kurulları · AI-SAHA</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+<div class="app"><main class="main" id="main"></main></div>
+<script src="lms.js?v=8"></script>
+<script src="ucep.js?v=8"></script>
+<script>
+(function () {
+  var L = LMS, E = L.esc, I = L.icon;
+  L.shell('dersler');
+  var main = document.getElementById('main');
+  var id = new URLSearchParams(location.search).get('id');
+
+  function render() { var s = L.load(); var c = id && L.courseById(id); c ? detail(c, s) : list(s); }
+
+  function card(c, s) {
+    var p = L.courseProgress(c, s);
+    var when = c.state === 'now' ? (c.exam ? 'Kurul sınavı: ' + L.fmtDate(c.exam, { day: 'numeric', month: 'long' }) : 'Yıl boyu sürer') : 'Başlangıç: ' + L.fmtDate(c.start, { day: 'numeric', month: 'long' });
+    return '<a class="course card" href="dersler.html?id=' + c.id + '">' +
+      '<div class="course-top"><span class="li-ic c-' + c.color + '">' + I(c.icon, 24) + '</span><div class="li-body"><span>' + E(c.term) + '</span><h2>' + E(c.title) + '</h2></div></div>' +
+      '<p class="muted">' + E(c.coordinator) + '</p>' +
+      '<div class="bar" role="img" aria-label="Etkinliklerin yüzde ' + p.pct + '’i tamamlandı"><i style="width:' + p.pct + '%"></i></div>' +
+      '<div class="course-foot"><span>' + p.done + ' / ' + p.total + ' etkinlik</span><span>' + when + '</span></div></a>';
+  }
+
+  function list(s) {
+    document.title = 'Ders kurulları · AI-SAHA';
+    var now = L.COURSES.filter(function (c) { return c.state === 'now'; });
+    var next = L.COURSES.filter(function (c) { return c.state === 'next'; });
+    var k = L.currentKurul(), days = k ? Math.ceil((new Date(k.exam) - Date.now()) / 864e5) : null;
+    main.innerHTML =
+      '<header class="page-head"><div><h1>Ders kurulları</h1><p>' + E(L.PROFILE.faculty) + ' · ' + E(L.PROFILE.term) + ' · 2026–2027 eğitim-öğretim yılı</p></div></header>' +
+      (k ? '<div class="note-box"><b>' + E(k.title) + ' kurulundasın.</b> Kurul sınavına ' + days + ' gün var. Sınav ' + L.fmtDate(k.exam) + ' ' + L.fmtTime(k.exam) + '’da, ' + k.disciplines.reduce(function (a, d) { return a + d[3]; }, 0) + ' soruluk çoktan seçmeli sınav olarak yapılacak.</div>' : '') +
+      '<h2 class="sec-title">Devam eden</h2><div class="grid">' + now.map(function (c) { return card(c, s); }).join('') + '</div>' +
+      '<h2 class="sec-title">Yaklaşan kurullar</h2><div class="grid">' + next.map(function (c) { return card(c, s); }).join('') + '</div>' +
+      '<h2 class="sec-title">Tamamlanan kurullar</h2><ul class="list group">' + L.KURUL_HISTORY.map(function (h) {
+        var sc = L.kurulScore(h), ok = sc >= L.RULES.pass;
+        return '<li><a class="li" href="notlar.html#kurul"><span class="li-ic c-' + (ok ? 'green' : 'orange') + '">' + I('check') + '</span><span class="li-body"><b>' + h.no + '. Kurul · ' + E(h.title) + '</b><span>Sınav: ' + L.fmtDate(h.date, { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></span><span class="pill ' + (ok ? 'tag-green' : 'tag-orange') + '">' + String(sc).replace('.', ',') + '</span>' + I('chev', 16) + '</a></li>';
+      }).join('') + '</ul>';
+  }
+
+  function itemRow(c, it, s) {
+    var t = L.TYPE[it.type], done = L.isDone(it, s), manual = it.type === 'okuma' || it.type === 'video';
+    var meta = '<span class="pill">' + t[1] + '</span><span>' + it.mins + ' dk</span>' + (it.due ? '<span class="pill ' + (done ? 'tag-green' : 'tag-orange') + '">' + (done ? 'Tamamlandı' : 'Son: ' + L.fmtRel(it.due)) + '</span>' : (done ? '<span class="pill tag-green">Tamamlandı</span>' : ''));
+    var link = it.type === 'quiz' || it.type === 'vaka';
+    var inner = '<span class="li-ic c-' + c.color + '">' + I(t[0]) + '</span><span class="li-body"><b>' + E(it.title) + '</b><span class="li-meta">' + meta + '</span></span>' + I('chev', 16);
+    var mark = '<button type="button" class="done-mark" data-done="' + it.id + '" aria-pressed="' + done + '"' + (manual ? '' : ' disabled') + ' aria-label="' + E(it.title) + (manual ? ': tamamlandı olarak işaretle' : (done ? ': tamamlandı' : ': henüz tamamlanmadı, etkinliği bitirince otomatik işaretlenir')) + '"><i>' + (done ? I('check', 16) : '') + '</i></button>';
+    return '<li id="' + it.id + '"><div class="li-wrap">' + (link ? '<a class="li" href="' + L.itemHref(it, c) + '">' + inner + '</a>' : '<button type="button" class="li" data-open="' + it.id + '">' + inner + '</button>') + mark + '</div></li>';
+  }
+
+  // Kurulun UÇEP-2020 çekirdek hastalıkları (AI-SAHA'da sanal hasta vakası olanlar)
+  function ucepBlock(c, s) {
+    if (!window.UCEP) return '';
+    var sys = UCEP.SYSTEMS.filter(function (x) { return x[2] === c.id; })[0]; if (!sys) return '';
+    var seen = UCEP.seen(s), list = UCEP.DISEASES.filter(function (d) { return d.system === sys[0]; });
+    return '<h2 class="sec-title" id="ucep">UÇEP-2020 çekirdek hastalıkları · ' + E(sys[1]) + '</h2><ul class="list group">' + list.map(function (d) {
+      var sn = seen[d.id];
+      return '<li><a class="li" href="anamnez.html?dx=' + d.id + '"><span class="li-ic c-' + c.color + '">' + I('steth') + '</span><span class="li-body"><b>' + E(d.title) + (d.star ? ' <span class="muted" title="Eğitim boyunca tekrar edilmeli">*</span>' : '') + '</b><span class="li-meta">' + d.levels.map(UCEP.badge).join('') + (sn ? '<span class="pill tag-green">' + sn.n + ' görüşme · en iyi %' + sn.best + '</span>' : '<span>Sanal hastada görülmedi</span>') + '</span></span>' + I('chev', 16) + '</a></li>';
+    }).join('') + '</ul><a class="btn-line" style="align-self:flex-start" href="ucep.html">Tüm çekirdek program ve düzeyler</a>';
+  }
+  function annBlock(c) {
+    var list = L.ANNOUNCEMENTS.filter(function (a) { return a.course === c.id; });
+    if (!list.length) return '';
+    return '<h2 class="sec-title" id="duyurular">Kurul duyuruları</h2><ul class="list group">' + list.map(function (a) {
+      return '<li><div class="li"><span class="li-ic c-' + c.color + '">' + I('bell') + '</span><span class="li-body"><b>' + E(a.title) + '</b><span>' + E(a.body) + '</span><span class="li-meta"><span>' + E(a.author) + '</span><span>' + L.fmtRel(a.date) + '</span></span></span></div></li>';
+    }).join('') + '</ul>';
+  }
+
+  function detail(c, s) {
+    document.title = c.title + ' · AI-SAHA';
+    var p = L.courseProgress(c, s), a = L.attendance(c);
+    var tot = { t: 0, p: 0, q: 0 }; c.disciplines.forEach(function (d) { tot.t += d[1]; tot.p += d[2]; tot.q += d[3]; });
+    function attRow(x, name) {
+      if (!x.held) return '<div class="skill"><div class="skill-head">' + name + '<span class="pct">Başlamadı</span></div><div class="bar"><i style="width:0"></i></div><small class="muted">En az %' + x.limit + ' devam zorunlu · ' + x.plan + ' saat planlandı</small></div>';
+      return '<div class="skill"><div class="skill-head">' + name + (x.risk ? '<span class="pill tag-orange">Dikkat</span>' : '') + '<span class="pct' + (x.risk ? ' low' : '') + '">%' + x.pct + '</span></div><div class="bar' + (x.risk ? ' low' : '') + '"><i style="width:' + x.pct + '%"></i></div><small class="muted">' + x.attended + ' / ' + x.held + ' saat katıldın · Zorunlu %' + x.limit + ' · Kalan devamsızlık hakkı: ' + Math.max(0, x.left) + ' saat</small></div>';
+    }
+    main.innerHTML =
+      '<header class="page-head"><div><a class="back" href="dersler.html">' + I('back', 22) + 'Ders kurulları</a><h1>' + E(c.title) + '</h1><p>' + E(c.term) + ' · ' + E(c.coordinator) + '</p></div></header>' +
+      '<div class="row">' +
+        '<section class="panel card" aria-labelledby="h-info"><div class="card-head"><h2 id="h-info">Kurul bilgileri</h2><p>' + E(c.summary) + '</p></div>' +
+          '<ul class="list">' +
+            (c.start ? '<li><div class="li"><span class="li-body"><span>Başlangıç</span><b>' + L.fmtDate(c.start, { day: 'numeric', month: 'long', weekday: 'long' }) + '</b></span></div></li>' : '') +
+            (c.exam ? '<li><div class="li"><span class="li-body"><span>Kurul sınavı</span><b>' + L.fmtDate(c.exam) + ', ' + L.fmtTime(c.exam) + '</b></span><span class="pill tag-red">' + tot.q + ' soru</span></div></li>' : '') +
+            '<li><div class="li"><span class="li-body"><span>Ders saati</span><b>' + tot.t + ' saat teorik · ' + tot.p + ' saat pratik</b></span></div></li>' +
+            '<li><div class="li"><span class="li-body"><span>Etkinlik ilerlemesi</span><b>' + p.done + ' / ' + p.total + ' tamamlandı (%' + p.pct + ')</b></span></div></li>' +
+          '</ul></section>' +
+        '<section class="panel card" aria-labelledby="h-att"><div class="card-head"><h2 id="h-att">Devam durumu</h2><p>Yoklamalar ders sonunda öğretim üyesince girilir</p></div>' + attRow(a.t, 'Teorik dersler') + attRow(a.p, 'Pratik ve laboratuvar') +
+          '<a class="btn-line" href="notlar.html#devam">Tüm devam çizelgesi</a></section>' +
+      '</div>' +
+      '<section class="card pad stack" aria-labelledby="h-dis"><div class="card-head"><h2 id="h-dis">Disiplinler ve soru dağılımı</h2><p>Kurul sınavındaki soru sayıları disiplinlerin ders saatine göre belirlenir</p></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Disiplin</th><th scope="col" class="num">Teorik</th><th scope="col" class="num">Pratik</th><th scope="col" class="num">Soru</th></tr></thead><tbody>' +
+        c.disciplines.map(function (d) { return '<tr><td>' + E(d[0]) + '</td><td class="num">' + d[1] + ' sa</td><td class="num">' + (d[2] ? d[2] + ' sa' : '–') + '</td><td class="num">' + (d[3] || '–') + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><td>Toplam</td><td class="num">' + tot.t + ' sa</td><td class="num">' + tot.p + ' sa</td><td class="num">' + (tot.q || '–') + '</td></tr></tfoot></table></div>' +
+        (tot.q ? '<p class="muted" style="font-size:.875rem">Her disiplinde en az %' + L.RULES.baraj + ' başarı (baraj) beklenir. Geçme notu ' + L.RULES.pass + '.</p>' : '') +
+      '</section>' +
+      c.sections.map(function (sec) { return '<h2 class="sec-title">' + E(sec.title) + '</h2><ul class="list group">' + sec.items.map(function (it) { return itemRow(c, it, s); }).join('') + '</ul>'; }).join('') +
+      ucepBlock(c, s) + annBlock(c);
+  }
+
+  function openItem(itemId) {
+    var x = L.findItem(itemId); if (!x) return;
+    var it = x.item, s = L.load();
+    if (it.type === 'okuma' || it.type === 'video') {
+      var done = L.isDone(it, s);
+      var d = L.sheet(it.title, '<div class="read-body stack">' + it.body.map(function (p) { return '<p>' + E(p) + '</p>'; }).join('') + '</div><button type="button" class="' + (done ? 'btn-line' : 'btn-blue') + '" id="mk">' + (done ? 'Tamamlanmadı olarak işaretle' : 'Okudum, tamamlandı olarak işaretle') + '</button>');
+      d.querySelector('#mk').addEventListener('click', function () { toggle(it.id); d.close(); });
+    } else if (it.type === 'odev') {
+      var sub = s.submissions[it.id];
+      var html = '<p><b>Görev:</b> ' + E(it.prompt) + '</p><p class="muted">Son teslim: ' + L.fmtDate(it.due) + ' ' + L.fmtTime(it.due) + '</p>' +
+        (sub ? '<div class="note-box"><b>Teslim edildi</b> · ' + L.fmtRel(sub.date) + '. Değerlendirme bekleniyor; puan not defterinde görünecek. Son teslim tarihine kadar güncelleyebilirsin.</div>' : '') +
+        '<form id="odev" class="stack"><div class="field"><label for="odev-t">Raporun</label><textarea id="odev-t" required minlength="150">' + E(sub ? sub.text : '') + '</textarea><small id="wc">0 kelime · en az 150</small></div><button class="btn-blue" type="submit">' + (sub ? 'Teslimi güncelle' : 'Teslim et') + '</button></form>';
+      var d2 = L.sheet(it.title, html), ta = d2.querySelector('#odev-t'), wc = d2.querySelector('#wc');
+      function count() { var n = (ta.value.trim().match(/\S+/g) || []).length; wc.textContent = n + ' kelime · en az 150'; return n; }
+      count(); ta.addEventListener('input', count);
+      d2.querySelector('#odev').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (count() < 150) { wc.textContent = 'Rapor en az 150 kelime olmalı (şu an ' + count() + ').'; wc.style.color = 'var(--red)'; ta.focus(); return; }
+        L.update(function (st) { st.submissions[it.id] = { date: new Date().toISOString(), text: ta.value.trim() }; });
+        d2.close(); render(); L.toast('Ödev teslim edildi.');
+      });
+    }
+  }
+  function toggle(itemId) { L.update(function (st) { if (st.done[itemId]) delete st.done[itemId]; else st.done[itemId] = new Date().toISOString(); }); render(); }
+
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-done]'); if (b && !b.disabled) { toggle(b.getAttribute('data-done')); L.toast(b.getAttribute('aria-pressed') === 'true' ? 'İşaret kaldırıldı.' : 'Tamamlandı olarak işaretlendi.'); return; }
+    var o = e.target.closest('[data-open]'); if (o) openItem(o.getAttribute('data-open'));
+  });
+  render();
+  if (id && location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) { t.scrollIntoView({ block: 'center' }); if (L.findItem(location.hash.slice(1))) openItem(location.hash.slice(1)); } }
+})();
+</script>
+</body>
+</html>

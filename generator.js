@@ -598,13 +598,15 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v.slice(-500))); } catch (e) {} }
 
-  function generate() {
+  // force: UÇEP sayfasından belirli bir çekirdek hastalık (ör. 'pe') istenebilir
+  function generate(force) {
     var used = load('aisaha-dx-used');
     var pool = DX.filter(function (d) { return used.indexOf(d.id) < 0; });
     if (!pool.length) { used = []; pool = DX.slice(); }
     var last = localStorage.getItem('aisaha-last-dx');
     if (pool.length > 1) pool = pool.filter(function (d) { return d.id !== last; });
-    var d = pick(pool);
+    var forced = DX.filter(function (x) { return x.id === force; })[0];
+    var d = forced || pick(pool);
     used.push(d.id); save('aisaha-dx-used', used); localStorage.setItem('aisaha-last-dx', d.id);
 
     var seen = load('aisaha-seen'), sex, first, sur, age, key, tries = 0;

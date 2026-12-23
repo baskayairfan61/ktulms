@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=8">
 <style>
 .wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
 /* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
@@ -200,9 +200,11 @@
   </section>
 </div>
 
-<script src="config.js?v=6"></script>
-<script src="cases.js?v=6"></script>
-<script src="generator.js?v=6"></script>
+<script src="config.js?v=8"></script>
+<script src="cases.js?v=8"></script>
+<script src="generator.js?v=8"></script>
+<script src="lms.js?v=8"></script>
+<script src="ucep.js?v=8"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -222,7 +224,7 @@
     var want = new URLSearchParams(location.search).get('vaka');
     var byId = CASES.filter(function (c) { return c.id === want; })[0];
     if (byId && first) return byId;
-    if (window.AISAHA_GEN) return window.AISAHA_GEN();
+    if (window.AISAHA_GEN) return window.AISAHA_GEN(first ? new URLSearchParams(location.search).get('dx') : null);
     var last = CASE ? CASE.id : localStorage.getItem('aisaha-last-case');
     var pool = CASES.filter(function (c) { return c.id !== last; });
     return (pool.length ? pool : CASES)[Math.floor(Math.random() * (pool.length || CASES.length))];
@@ -302,7 +304,7 @@
 
   function reset() {
     messages = [{ role: 'system', content: buildPrompt(CASE) }];
-    asked = {}; qCount = 0; startAt = null; clearInterval(timerId); stopVoice();
+    asked = {}; qCount = 0; startAt = null; recorded = false; clearInterval(timerId); stopVoice();
     $('timer').textContent = '00:00'; $('q-count').textContent = '0 soru';
     log.innerHTML = ''; add('sys', '', CASE.scene + ' Görüşmeyi başlatmak için bir soru yaz.');
     document.querySelectorAll('.check li').forEach(function (li) { li.classList.remove('done'); });
@@ -405,17 +407,28 @@
       });
   }
 
+  var recorded = false;
+  // Gerçek tanının UÇEP-2020 çekirdek hastalık karşılığı ve öğrenim düzeyi
+  function ucepLine() {
+    if (!window.UCEP) return '';
+    var d = UCEP.byId(String(CASE.id).split('-')[0]); if (!d) return '';
+    return '<br><strong>UÇEP-2020:</strong> ' + d.title + (d.star ? '*' : '') + ' · ' + d.levels.map(function (l) { return l + ' (' + UCEP.LEVELS[l][0].toLocaleLowerCase('tr-TR') + ')'; }).join(', ') + ' · <a href="ucep.html#' + d.id + '">Çekirdek programda gör</a>';
+  }
   function finish() {
     if (busy) return;
     var missing = ITEMS.filter(function (it) { return !asked[it[0]]; }).map(function (it) { return it[1]; });
     var p = Math.round((ITEMS.length - missing.length) / ITEMS.length * 100);
     $('fb-missing').innerHTML = '<strong>Kontrol listesi kapsamı: %' + p + '</strong> (' + qCount + ' soru, ' + $('timer').textContent + ')' +
       (missing.length ? '<br>Sorulmayan başlıklar: ' + missing.join(', ') : '<br>Tüm başlıkları sordun.') +
-      (CASE.dx ? '<br><strong>Vakanın gerçek tanısı:</strong> ' + CASE.dx : '');
+      (CASE.dx ? '<br><strong>Vakanın gerçek tanısı:</strong> ' + CASE.dx : '') + ucepLine();
     $('feedback').classList.add('show');
     var box = $('fb-text');
     var transcript = messages.slice(1).map(function (m) { return (m.role === 'user' ? 'Öğrenci: ' : 'Hasta: ') + m.content; }).join('\n');
     if (!transcript) { box.textContent = 'Henüz bir görüşme yapmadın.'; return; }
+    if (!recorded && window.LMS) {
+      recorded = true;
+      LMS.recordAnamnez({ date: new Date().toISOString(), caseId: CASE.id, dx_id: String(CASE.id).split('-')[0], fixed: /[?&]vaka=/.test(location.search), name: CASE.name, info: CASE.info, dx: CASE.dx || '', coverage: p, questions: qCount, time: $('timer').textContent });
+    }
     if (!MODEL) { box.textContent = 'Model bağlı olmadığı için AI değerlendirmesi yapılamadı.'; return; }
     busy = true; box.textContent = 'MedGemma görüşmeni değerlendiriyor…';
     $('feedback').scrollIntoView({ behavior: 'smooth' });

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -42,37 +42,20 @@
 </svg>
 
 <div class="app">
-<nav class="side material" aria-label="Ana menü">
-  <div class="brand">
-    <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></div>
-    <div><div class="brand-name">AI-SAHA</div><div class="brand-sub">Sanal Hasta Platformu</div></div>
-  </div>
-  <a href="#" class="nav active" aria-current="page"><svg width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg>Panel</a>
-  <a href="anamnez.html" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-steth"/></svg><span class="grow">Sanal Hastalar</span><span class="pill tag-orange">Yeni</span></a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-book"/></svg>Derslerim</a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-folder"/></svg>Vaka Kütüphanesi</a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-cal"/></svg>Takvim</a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg>Analizler</a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-msg"/></svg><span class="grow">Mesajlar</span><span class="pill tag-blue">4</span></a>
-  <div class="divider"></div>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-set"/></svg>Ayarlar</a>
-  <a href="#" data-soon="1" class="nav"><svg width="20" height="20" aria-hidden="true"><use href="#i-out"/></svg>Çıkış</a>
-</nav>
-
 <main class="main">
   <header class="top">
     <div class="greet">
       <h1 id="greeting">Günaydın, Elif</h1>
-      <p>Dönem 3 · Kardiyovasküler Sistem Ders Kurulu · 4. hafta</p>
+      <p id="greet-sub">Dönem 3 · Kardiyovasküler Sistem Ders Kurulu</p>
     </div>
-    <form class="search" role="search" data-soon="Arama">
+    <form class="search" role="search" id="search-form">
       <svg width="18" height="18" aria-hidden="true"><use href="#i-search"/></svg>
       <label for="q-search" class="sr">Ara</label>
-      <input id="q-search" type="search" placeholder="Vaka, ders veya semptom ara" enterkeyhint="search">
+      <input id="q-search" type="search" placeholder="Kurul, konu, beceri veya hastalık ara" enterkeyhint="search">
     </form>
     <div class="top-actions">
-      <button class="icon-btn" type="button" aria-label="Bildirimler, yeni bildirim var" data-soon="Bildirimler"><svg width="20" height="20" aria-hidden="true"><use href="#i-bell"/></svg><span class="dot"></span></button>
-      <button class="profile" type="button" aria-label="Profil: Elif Yıldız, Dönem 3 öğrencisi" data-soon="Profil"><span class="avatar" aria-hidden="true">EY</span><span class="profile-text"><b>Elif Yıldız</b><span>Dönem 3 öğrencisi</span></span></button>
+      <button class="icon-btn" type="button" id="bell" aria-label="Bildirimler" data-open-notif><svg width="20" height="20" aria-hidden="true"><use href="#i-bell"/></svg></button>
+      <a class="profile" href="profil.html" aria-label="Profil: Elif Yıldız, Dönem 3 öğrencisi"><span class="avatar" aria-hidden="true">EY</span><span class="profile-text"><b>Elif Yıldız</b><span>Dönem 3 öğrencisi</span></span></a>
     </div>
   </header>
 
@@ -111,40 +94,32 @@
       <div class="insight"><span class="mk ok" aria-hidden="true">✓</span><div><b>Sistematik anamnez</b><p>Kritik soruların %90’ını sordun; risk faktörlerini eksiksiz sorguladın.</p></div></div>
       <div class="insight"><span class="mk warn" aria-hidden="true">!</span><div><b>Ayırıcı tanı</b><p>İki vakada pulmoner emboliyi ayırıcı tanı listesine eklemedin.</p></div></div>
       <div class="insight"><span class="mk warn" aria-hidden="true">!</span><div><b>Tetkik istemi</b><p>Gereksiz görüntüleme oranın %30. Önce yatak başı testlerini değerlendir.</p></div></div>
-      <button class="btn-blue" type="button" data-soon="Çalışma planı">Çalışma planı oluştur</button>
+      <a class="btn-blue" href="dersler.html?id=kvs">Kurul çalışma planını aç</a>
     </section>
   </div>
 
-  <div class="row">
-    <div class="stat card" ><div class="stat-label"><span style="background:var(--blue-l);color:var(--blue)"><svg width="18" height="18" aria-hidden="true"><use href="#i-steth"/></svg></span>Tamamlanan vaka</div><div class="stat-value">18 <small>/ 30</small></div><div class="bar" role="img" aria-label="%60"><i style="width:60%"></i></div><div class="stat-foot">12 vaka kaldı</div></div>
-    <div class="stat card" ><div class="stat-label"><span style="background:var(--te-l);color:var(--te-t)"><svg width="18" height="18" aria-hidden="true"><use href="#i-brain"/></svg></span>Klinik akıl yürütme</div><div class="stat-value">82 <small>/ 100</small></div><div class="stat-foot" style="color:var(--te-t)">+6 puan, geçen aya göre</div></div>
-    <div class="stat card" ><div class="stat-label"><span style="background:var(--or-l);color:var(--or-t)"><svg width="18" height="18" aria-hidden="true"><use href="#i-target"/></svg></span>Tanı doğruluğu</div><div class="stat-value">%76</div><div class="bar" role="img" aria-label="%76"><i style="width:76%"></i></div><div class="stat-foot">Kurul hedefi %85</div></div>
-    <div class="stat card" ><div class="stat-label"><span style="background:var(--purple-soft);color:var(--purple)"><svg width="18" height="18" aria-hidden="true"><use href="#i-clock"/></svg></span>Bu hafta çalışma</div><div class="stat-value">6 sa <small>40 dk</small></div><div class="stat-foot" style="color:var(--blue-t)">En verimli gün: Perşembe</div></div>
-  </div>
+  <div class="row" id="stats"></div>
 
   <div class="row">
     <section class="panel card" aria-labelledby="skills-title">
-      <div class="card-head"><h2 id="skills-title">Sistemlere göre yetkinlik</h2><p>UÇEP-2020 öğrenim hedeflerine göre</p></div>
-      <div class="skill"><div class="skill-head">Kardiyovasküler<span class="pct">%84</span></div><div class="bar"><i style="width:84%"></i></div></div>
-      <div class="skill"><div class="skill-head">Solunum<span class="pct">%71</span></div><div class="bar"><i style="width:71%"></i></div></div>
-      <div class="skill"><div class="skill-head">Gastrointestinal<span class="pct">%63</span></div><div class="bar"><i style="width:63%"></i></div></div>
-      <div class="skill"><div class="skill-head">Endokrin<span class="pill tag-orange">Odaklan</span><span class="pct low">%57</span></div><div class="bar low"><i style="width:57%"></i></div></div>
-      <div class="skill"><div class="skill-head">Nöroloji<span class="pill tag-orange">Odaklan</span><span class="pct low">%48</span></div><div class="bar low"><i style="width:48%"></i></div></div>
+      <div class="card-head"><h2 id="skills-title">Sistemlere göre UÇEP kapsamı</h2><p>Sanal hastada görüştüğün UÇEP-2020 çekirdek hastalıkları</p></div>
+      <div id="ucep-cov" class="stack" style="gap:14px"></div>
+      <a class="btn-line" href="ucep.html">Çekirdek programı aç</a>
     </section>
 
     <section class="panel card" aria-labelledby="cases-title" style="flex-basis:320px;gap:12px">
-      <div class="head-row"><h2 id="cases-title" class="h-title">Sana önerilen vakalar</h2><a href="anamnez.html">Tümü</a></div>
-      <p class="muted" style="font-size:.9375rem;margin-top:-8px">Zayıf olduğun alanlara göre AI tarafından seçildi</p>
-      <a href="anamnez.html?vaka=nefes-darligi" class="case"><span class="case-ic" style="background:var(--blue-l);color:var(--blue)"><svg width="20" height="20" aria-hidden="true"><use href="#i-lungs"/></svg></span><span class="case-body"><b>Nefes darlığı olan 34 yaşında kadın</b><span class="case-meta"><span class="pill">Solunum</span><span class="pill tag-blue">Orta</span>25 dk</span></span><span class="go" aria-hidden="true"><svg width="16" height="16"><use href="#i-chev"/></svg></span></a>
-      <a href="anamnez.html" class="case"><span class="case-ic" style="background:var(--or-l);color:var(--or-t)"><svg width="20" height="20" aria-hidden="true"><use href="#i-brain"/></svg></span><span class="case-body"><b>Bilinç bulanıklığı, 72 yaşında erkek</b><span class="case-meta"><span class="pill">Nöroloji</span><span class="pill tag-orange">Zor</span>35 dk</span></span><span class="go" aria-hidden="true"><svg width="16" height="16"><use href="#i-chev"/></svg></span></a>
-      <a href="anamnez.html?vaka=poliuri" class="case"><span class="case-ic" style="background:var(--te-l);color:var(--te-t)"><svg width="20" height="20" aria-hidden="true"><use href="#i-drop"/></svg></span><span class="case-body"><b>Poliüri ve kilo kaybı, 19 yaşında</b><span class="case-meta"><span class="pill">Endokrin</span><span class="pill tag-green">Kolay</span>15 dk</span></span><span class="go" aria-hidden="true"><svg width="16" height="16"><use href="#i-chev"/></svg></span></a>
+      <div class="head-row"><h2 id="cases-title" class="h-title">Sana önerilen vakalar</h2><a href="ucep.html">Tümü</a></div>
+      <p class="muted" style="font-size:.9375rem;margin-top:-8px">Kurulundaki, henüz görüşmediğin çekirdek hastalıklar</p>
+      <div id="rec-cases" class="stack" style="gap:10px"></div>
     </section>
 
     <section class="panel card" aria-labelledby="today-title" style="gap:12px">
       <div class="card-head"><h2 id="today-title">Bugünün programı</h2><p id="today-date">10 Aralık, Perşembe</p></div>
-      <div class="event"><time>09:30</time><div class="event-body" style="--ev:var(--accent)"><b>Sanal hasta sınavı – Blok 3</b><span>Çevrim içi · 45 dk</span><span class="pill tag-green">Tamamlandı</span></div></div>
+      <div id="today-list"></div>
+      <a class="btn-line" href="takvim.html">Takvimi aç</a>
+      <template><div class="event"><time>09:30</time><div class="event-body" style="--ev:var(--accent)"><b>Sanal hasta sınavı – Blok 3</b><span>Çevrim içi · 45 dk</span><span class="pill tag-green">Tamamlandı</span></div></div>
       <div class="event"><time>13:30</time><div class="event-body" style="--ev:var(--orange)"><b>Vaka tartışması: Akut koroner sendrom</b><span>Amfi 2 · Tıp Eğitimi AD</span><span class="pill tag-orange">Sıradaki</span></div></div>
-      <div class="event"><time>15:00</time><div class="event-body" style="--ev:var(--green)"><b>OSCE provası: Kardiyak muayene</b><span>Klinik Beceri Laboratuvarı</span></div></div>
+      <div class="event"><time>15:00</time><div class="event-body" style="--ev:var(--green)"><b>OSCE provası: Kardiyak muayene</b><span>Klinik Beceri Laboratuvarı</span></div></div></template>
     </section>
   </div>
   <section class="osce card" aria-labelledby="osce-title">
@@ -153,36 +128,79 @@
     <button class="btn-line" type="button" data-soon="OSCE provası">Provaya başla</button>
   </section>
   <p class="foot">AI-SAHA · Yapay Zekâ Destekli Sanal Hasta Platformu — prototip arayüz, gösterilen veriler örnektir.</p>
-  <div class="toast material" id="toast" role="status" aria-live="polite"></div>
 </main>
 
-<nav class="tabbar material" aria-label="Sekmeler">
-  <a href="#" class="tab active" aria-current="page"><svg aria-hidden="true"><use href="#i-grid"/></svg>Panel</a>
-  <a href="anamnez.html" class="tab"><svg aria-hidden="true"><use href="#i-steth"/></svg>Hastalar</a>
-  <a href="#" data-soon="1" class="tab"><svg aria-hidden="true"><use href="#i-book"/></svg>Dersler</a>
-  <a href="#" data-soon="1" class="tab"><svg aria-hidden="true"><use href="#i-cal"/></svg>Takvim</a>
-  <a href="#" data-soon="1" class="tab"><svg aria-hidden="true"><use href="#i-chart"/></svg>Analiz</a>
-</nav>
 </div>
 
+<script src="lms.js?v=8"></script>
+<script src="ucep.js?v=8"></script>
 <script>
-  // Selamlama ve tarihi günün saatine göre ayarla
   (function () {
+    var L = LMS, E = L.esc, I = L.icon, s = L.load();
+    L.shell('panel');
     var d = new Date(), h = d.getHours();
-    var g = h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
-    document.getElementById('greeting').textContent = g + ', Elif';
-    document.getElementById('today-date').textContent =
-      d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-    // Prototipte henüz olmayan bölümler: sessizce hiçbir şey yapmamak yerine kısa bir bildirim göster
-    var toast = document.getElementById('toast'), tid;
-    function say(t) { toast.textContent = t; toast.classList.add('show'); clearTimeout(tid); tid = setTimeout(function () { toast.classList.remove('show'); }, 2600); }
+    document.getElementById('greeting').textContent = (h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + ', ' + L.PROFILE.name.split(' ')[0];
+    document.getElementById('today-date').textContent = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+    var k = L.currentKurul(), week = Math.floor((Date.now() - new Date(k.start)) / (7 * 864e5)) + 1;
+    document.getElementById('greet-sub').textContent = L.PROFILE.term + ' · ' + k.term.split('·')[1].trim() + ': ' + k.title + ' · ' + week + '. hafta';
+    if (L.notifications(s).some(function (n) { return n.unread; })) { var b = document.getElementById('bell'); b.insertAdjacentHTML('beforeend', '<span class="dot"></span>'); b.setAttribute('aria-label', 'Bildirimler, okunmamış bildirim var'); }
+
+    // Özet kartları: kurul sınavı, devam, beceri karnesi, sanal hasta
+    var days = Math.ceil((new Date(k.exam) - Date.now()) / 864e5), att = L.attendance(k), kp = L.karneProgress(s);
+    var an = s.anamnez, cov = an.length ? Math.round(an.reduce(function (a, b) { return a + b.coverage; }, 0) / an.length) : 0;
+    function stat(href, ic, cls, label, val, foot, bar, low) { return '<a class="stat card" href="' + href + '" style="color:inherit"><div class="stat-label"><span class="' + cls + '">' + I(ic, 18) + '</span>' + label + '</div><div class="stat-value">' + val + '</div>' + (bar != null ? '<div class="bar' + (low ? ' low' : '') + '" aria-hidden="true"><i style="width:' + bar + '%"></i></div>' : '') + '<div class="stat-foot"' + (low ? ' style="color:var(--orange)"' : '') + '>' + foot + '</div></a>'; }
+    document.getElementById('stats').innerHTML =
+      stat('takvim.html', 'cal', 'c-red', 'Kurul sınavına', days + ' <small>gün</small>', k.short + ' · ' + L.fmtDate(k.exam, { day: 'numeric', month: 'long' }) + ', ' + k.disciplines.reduce(function (a, x) { return a + x[3]; }, 0) + ' soru') +
+      stat('notlar.html#devam', 'check', att.p.risk ? 'c-orange' : 'c-green', 'Pratik devam', '%' + att.p.pct, att.p.risk ? 'Dikkat: ' + Math.max(0, att.p.left) + ' saat devamsızlık hakkın kaldı' : 'Zorunlu %' + att.p.limit, att.p.pct, att.p.risk) +
+      stat('karne.html', 'task', 'c-purple', 'Beceri karnesi', '%' + kp.pct, kp.done + ' / ' + kp.total + ' onaylı uygulama', kp.pct) +
+      stat('notlar.html#hasta', 'steth', 'c-accent', 'Sanal hasta görüşmesi', an.length + (an.length ? ' <small>ort. %' + cov + '</small>' : ''), an.length ? 'Ortalama kontrol listesi kapsamı' : 'Henüz bitirilmiş görüşme yok', an.length ? cov : null);
+
+    // UÇEP kapsamı: sistem başına görüşülen çekirdek hastalık oranı (en az 3 hastalığı olan sistemler)
+    var cov = UCEP.systemCoverage(s).filter(function (x) { return x.total >= 3; });
+    document.getElementById('ucep-cov').innerHTML = cov.map(function (x) {
+      var cur = x.course === k.id;
+      return '<div class="skill"><div class="skill-head">' + E(x.title) + (cur ? '<span class="pill tag-blue">Bu kurul</span>' : '') + '<span class="pct">' + x.done + ' / ' + x.total + '</span></div><div class="bar" role="img" aria-label="' + E(x.title) + ': ' + x.total + ' hastalıktan ' + x.done + ' görüşüldü"><i style="width:' + x.pct + '%"></i></div></div>';
+    }).join('');
+
+    // Önerilen vakalar: önce bu kurulun sistemi, sonra acil (A) düzeyli, görüşülmemiş hastalıklar
+    var seen = UCEP.seen(s), curSys = (UCEP.SYSTEMS.filter(function (x) { return x[2] === k.id; })[0] || [])[0];
+    var rec = UCEP.DISEASES.filter(function (x) { return !seen[x.id]; }).sort(function (a, b) {
+      function sc(x) { return (x.system === curSys ? 0 : 2) + (x.levels.indexOf('A') >= 0 ? 0 : 1); }
+      return sc(a) - sc(b);
+    }).slice(0, 3);
+    var CC = { dolasim: ['var(--red-soft)', 'var(--red)', 'heart'], solunum: ['var(--blue-l)', 'var(--blue)', 'lungs'], endokrin: ['var(--te-l)', 'var(--te-t)', 'drop'] };
+    document.getElementById('rec-cases').innerHTML = rec.length ? rec.map(function (x) {
+      var c = CC[x.system] || ['var(--or-l)', 'var(--or-t)', 'steth'];
+      return '<a href="anamnez.html?dx=' + x.id + '" class="case"><span class="case-ic" style="background:' + c[0] + ';color:' + c[1] + '">' + I(c[2]) + '</span><span class="case-body"><b>' + E(x.title) + '</b><span class="case-meta"><span class="pill">' + E(UCEP.system(x.system).title) + '</span>' + x.levels.map(UCEP.badge).join('') + '</span></span><span class="go" aria-hidden="true">' + I('chev', 16) + '</span></a>';
+    }).join('') : '<p class="empty">Tüm çekirdek hastalıkları en az bir kez görüştün.</p>';
+
+    // Bugünün programı (yoksa yaklaşanlar)
+    function same(a, b) { a = new Date(a); return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+    var evs = L.events(s), today = evs.filter(function (e) { return same(e.date, d); });
+    var list = today.length ? today : evs.filter(function (e) { return new Date(e.date) > d; }).slice(0, 3);
+    var COL = { exam: 'var(--red)', due: 'var(--orange)', session: 'var(--accent)', own: 'var(--purple)' };
+    document.getElementById('today-list').innerHTML = (today.length ? '' : '<p class="muted" style="font-size:.9375rem">Bugün etkinlik yok. Yaklaşanlar:</p>') + list.map(function (e) {
+      var past = new Date(e.date) < d && e.kind !== 'due';
+      return '<div class="event"><time>' + (today.length ? (e.kind === 'due' ? 'Son' : L.fmtTime(e.date)) : L.fmtDate(e.date, { day: 'numeric', month: 'short' })) + '</time><div class="event-body" style="--ev:' + COL[e.kind] + '"><b>' + E(e.title) + '</b>' + (e.where ? '<span>' + E(e.where) + '</span>' : '') + (e.done ? '<span class="pill tag-green">Tamamlandı</span>' : past ? '<span class="pill">Geçti</span>' : '') + '</div></div>';
+    }).join('');
+
+    // Arama: kurullar, etkinlikler, beceriler, UÇEP
+    document.getElementById('search-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var q = document.getElementById('q-search').value.trim().toLocaleLowerCase('tr-TR'); if (!q) return;
+      function has(t) { return String(t || '').toLocaleLowerCase('tr-TR').indexOf(q) >= 0; }
+      var res = [];
+      L.COURSES.forEach(function (c) { if (has(c.title) || has(c.summary) || c.disciplines.some(function (x) { return has(x[0]); })) res.push(['book', c.title, c.term, 'dersler.html?id=' + c.id]); });
+      L.allItems().forEach(function (x) { if (has(x.item.title) || (x.item.body || []).some(has)) res.push([L.TYPE[x.item.type][0], x.item.title, x.course.short + ' · ' + L.TYPE[x.item.type][1], L.itemHref(x.item, x.course)]); });
+      L.SKILLS.forEach(function (x) { if (has(x.title)) res.push(['task', x.title, 'Beceri karnesi · Düzey ' + x.level, 'karne.html']); });
+      UCEP.DISEASES.forEach(function (x) { if (has(x.title)) res.push(['steth', x.title, 'UÇEP çekirdek hastalık · ' + x.levels.join('-'), 'ucep.html#' + x.id]); });
+      UCEP.SYMPTOMS.forEach(function (x) { if (has(x.title)) res.push(['search', x.title, 'UÇEP semptom · ' + x.dx.length + ' ilişkili hastalık', 'ucep.html#semptom']); });
+      L.sheet('“' + document.getElementById('q-search').value.trim() + '” için sonuçlar', res.length ? '<ul class="list group" style="background:var(--surface-2)">' + res.slice(0, 30).map(function (r) { return '<li><a class="li" href="' + r[3] + '"><span class="li-ic">' + I(r[0]) + '</span><span class="li-body"><b>' + E(r[1]) + '</b><span>' + E(r[2]) + '</span></span>' + I('chev', 16) + '</a></li>'; }).join('') + '</ul>' : '<p class="empty">Sonuç bulunamadı. Başka bir terim dene (ör. troponin, sütür, göğüs ağrısı).</p>');
+    });
+
+    // Prototipte henüz olmayan bölümler
     document.querySelectorAll('[data-soon]').forEach(function (el) {
-      var name = el.getAttribute('data-soon');
-      if (name === '1') name = (el.textContent || '').replace(/Yeni|\d+/g, '').trim();
-      el.addEventListener(el.tagName === 'FORM' ? 'submit' : 'click', function (e) {
-        e.preventDefault();
-        say(name + ' bu prototipte henüz hazır değil. Şimdilik Sanal Hastalar bölümünü kullanabilirsin.');
-      });
+      el.addEventListener('click', function (e) { e.preventDefault(); L.toast(el.getAttribute('data-soon') + ' bu prototipte henüz hazır değil.'); });
     });
   })();
 </script>
