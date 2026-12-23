@@ -481,8 +481,8 @@
 
   // ---------- Simgeler ----------
   var IC = {
-    // KTÜ logosu, çizgi simge biçiminde: altı açık halka ve içinde iki bacaklı kemer
-    ktu: '<path d="M6.21 18.89A9 9 0 1 1 17.79 18.89"/><path d="M8.9 21V12a3.1 3.1 0 0 1 6.2 0V21"/>',
+    // KTÜ logosu (vektör, orijinal logodan ölçüldü): altı açık halka ve halkanın alt uçlarından merkeze yükselen iki dikme
+    ktu: '<path fill="currentColor" stroke="none" d="M10.8 21.93A10 10 0 1 1 13.2 21.93V12h2.6v6.12A7.2 7.2 0 1 0 8.2 18.12V12h2.6z"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     steth: '<path d="M5 3v5a5 5 0 0 0 10 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>',
     book: '<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8"/>',
