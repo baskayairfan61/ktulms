@@ -161,6 +161,7 @@
   if (qApi) localStorage.setItem('aisaha-ollama', qApi.replace(/\/+$/, ''));
   var API = localStorage.getItem('aisaha-ollama') || window.AISAHA_API || 'http://localhost:11434';
   var MODEL = localStorage.getItem('aisaha-model') || '';
+  var PROXY = false; // AI-SAHA ara sunucusu varsa konu denetimini o yapar
   // ngrok ücretsiz tünelinde uyarı sayfasını atlamak için gereken başlık
   function extraHeaders(h) { if (/ngrok/.test(API)) h['ngrok-skip-browser-warning'] = '1'; return h; }
 
@@ -248,7 +249,7 @@
       var names = (d.models || []).map(function (m) { return m.name; });
       var found = MODEL && names.indexOf(MODEL) > -1 ? MODEL : names.filter(function (n) { return /medgemma/i.test(n); })[0];
       if (!found) { setStatus('err', 'MedGemma yüklü değil'); return; }
-      MODEL = found;
+      MODEL = found; PROXY = !!d.aisaha_proxy;
       setStatus('ok', 'MedGemma bağlı · ' + MODEL);
     }).catch(function () { setStatus('err', 'Ollama’ya bağlanılamadı'); });
   }
@@ -296,7 +297,7 @@
       headers: extraHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ model: MODEL, messages: msgs, stream: true, options: opts || { temperature: 0.5, num_ctx: 4096, num_predict: 90 }, keep_alive: '30m' })
     }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) { var e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
       var reader = res.body.getReader(), dec = new TextDecoder(), buf = '', full = '';
       function pump() {
         return reader.read().then(function (r) {
@@ -338,6 +339,7 @@
   // reddettiği bariz görüşme mesajlarını (teşekkür, muayene, tahlil, meslek…) dar bir kelime listesi kurtarır.
   var RESCUE_RE = /(te[şs]ekk[uü]r|sa[gğ] ?ol|ge[çc]mi[şs] olsun|merak etmeyin|endi[şs]elenmeyin|muayene|tahlil|tetkik|r[oö]ntgen|\bekg\b|tomografi|ultrason|tedavi|ila[çc]|[şs]ikay|[şs]ikâyet|a[gğ]r[ıi]|belirti|nefes|ate[şs]|[oö]ks[uü]r|balgam|kus|bulant|ishal|[çc]arp[ıi]nt|tansiyon|adet|gebe|hamile|ameliyat|alerji|sigara|alkol|ailenizde|anneniz|baban[ıi]z|e[şs]iniz|[çc]ocu[gğ]unuz|kiminle ya[şs]|evli misiniz|ya[şs][ıi]n[ıi]z|ka[çc] ya[şs]|ad[ıi]n[ıi]z|isminiz|i[şs]iniz|ne i[şs] yap|mesle[gğ]in)/i;
   function onTopic(text) {
+    if (PROXY) return Promise.resolve(true);
     var low = text.toLocaleLowerCase('tr');
     var prompt = 'Bir tıp eğitimi uygulamasında öğrenci doktor, sanal bir hastadan anamnez alıyor. Öğrencinin yazdığı mesaj aşağıda.\n' +
       'Mesaj hasta görüşmesinin parçası mı? Şunlar İLGİLİ sayılır: selamlaşma, kendini tanıtma, teşekkür, hastanın şikâyeti, belirtileri, geçmişi, ilaçları, alerjisi, ailesi, işi, yaşam tarzı, sigara/alkol, duyguları, muayene/tetkik/tedavi hakkında konuşma, hastayı rahatlatma.\n' +
@@ -361,7 +363,12 @@
         if (/rahats[ıi]zl[ıi][gğ][ıi]m i[çc]in geldim/i.test(c)) { messages.pop(); qCount--; $('q-count').textContent = qCount + ' soru'; return; }
         messages.push({ role: 'assistant', content: c });
       })
-      .catch(function () { t.textContent = '(Yanıt alınamadı. Ollama çalışıyor mu?)'; messages.pop(); setStatus('err', 'Bağlantı koptu'); });
+      .catch(function (e) {
+        messages.pop();
+        if (e && e.status === 409) { t.textContent = '(Sunucu yeniden başlatılmış; görüşmeye devam etmek için “Yeniden başla”ya bas.)'; return; }
+        if (e && e.status === 429) { t.textContent = '(Çok hızlı soru gönderildi; birkaç saniye bekleyip tekrar dene.)'; return; }
+        t.textContent = '(Yanıt alınamadı. Ollama çalışıyor mu?)'; setStatus('err', 'Bağlantı koptu');
+      });
   }
 
   function finish() {
@@ -380,7 +387,7 @@
     $('feedback').scrollIntoView({ behavior: 'smooth' });
     var prompt = 'Sen deneyimli bir acil tıp eğitmenisin. Aşağıda bir tıp öğrencisinin ' + CASE.profile + 'dan aldığı anamnezin dökümü var.' + (CASE.dx ? ' Vakanın gerçek tanısı: ' + CASE.dx + '. Öğrencinin bu tanıyı düşündürecek soruları sorup sormadığını da değerlendir.' : '') + '\n\n' + transcript +
       '\n\nÖğrenciye Türkçe, yapıcı ve kısa bir geri bildirim yaz. Şu başlıkları kullan:\n1. İyi yaptıkların (2-3 madde)\n2. Eksik kalan önemli sorular (özellikle ' + CASE.focus + ')\n3. Bu anamneze göre öncelikli ayırıcı tanılar (3 madde)\n4. Bir sonraki adım önerisi (1-2 cümle)\nMarkdown kalın yazı kullanma.';
-    stream([{ role: 'user', content: prompt }], function (full) { box.textContent = full.replace(/\*\*/g, ''); }, { temperature: 0.3, num_ctx: 6144 })
+    stream([{ role: 'user', content: prompt }], function (full) { box.textContent = full.replace(/\*\*/g, ''); }, { temperature: 0.3, num_ctx: 6144, num_predict: 700 })
       .catch(function () { box.textContent = 'Değerlendirme alınamadı. Ollama çalışıyor mu?'; })
       .then(function () { busy = false; });
   }
