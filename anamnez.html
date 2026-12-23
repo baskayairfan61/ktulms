@@ -153,6 +153,7 @@
 
 <script src="config.js"></script>
 <script src="cases.js"></script>
+<script src="generator.js"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -166,11 +167,13 @@
   // Vaka seçimi: ?vaka=id varsa o, yoksa bir öncekinden farklı rastgele bir vaka
   var CASES = window.AISAHA_CASES || [];
   var CASE;
-  function pickCase(excludeId) {
+  // Her çağrıda generator.js yeni, benzersiz bir hasta kurar; ?vaka=id ile sabit vakalar açılabilir.
+  function pickCase(first) {
     var want = new URLSearchParams(location.search).get('vaka');
     var byId = CASES.filter(function (c) { return c.id === want; })[0];
-    if (byId && !excludeId) return byId;
-    var last = excludeId || localStorage.getItem('aisaha-last-case');
+    if (byId && first) return byId;
+    if (window.AISAHA_GEN) return window.AISAHA_GEN();
+    var last = CASE ? CASE.id : localStorage.getItem('aisaha-last-case');
     var pool = CASES.filter(function (c) { return c.id !== last; });
     return (pool.length ? pool : CASES)[Math.floor(Math.random() * (pool.length || CASES.length))];
   }
@@ -331,7 +334,8 @@
     var missing = ITEMS.filter(function (it) { return !asked[it[0]]; }).map(function (it) { return it[1]; });
     var p = Math.round((ITEMS.length - missing.length) / ITEMS.length * 100);
     $('fb-missing').innerHTML = '<strong>Kontrol listesi kapsamı: %' + p + '</strong> (' + qCount + ' soru, ' + $('timer').textContent + ')' +
-      (missing.length ? '<br>Sorulmayan başlıklar: ' + missing.join(', ') : '<br>Tüm başlıkları sordun.');
+      (missing.length ? '<br>Sorulmayan başlıklar: ' + missing.join(', ') : '<br>Tüm başlıkları sordun.') +
+      (CASE.dx ? '<br><strong>Vakanın gerçek tanısı:</strong> ' + CASE.dx : '');
     $('feedback').classList.add('show');
     var box = $('fb-text');
     var transcript = messages.slice(1).map(function (m) { return (m.role === 'user' ? 'Öğrenci: ' : 'Hasta: ') + m.content; }).join('\n');
@@ -339,7 +343,7 @@
     if (!MODEL) { box.textContent = 'Model bağlı olmadığı için AI değerlendirmesi yapılamadı.'; return; }
     busy = true; box.textContent = 'MedGemma görüşmeni değerlendiriyor…';
     $('feedback').scrollIntoView({ behavior: 'smooth' });
-    var prompt = 'Sen deneyimli bir acil tıp eğitmenisin. Aşağıda bir tıp öğrencisinin ' + CASE.profile + 'dan aldığı anamnezin dökümü var.\n\n' + transcript +
+    var prompt = 'Sen deneyimli bir acil tıp eğitmenisin. Aşağıda bir tıp öğrencisinin ' + CASE.profile + 'dan aldığı anamnezin dökümü var.' + (CASE.dx ? ' Vakanın gerçek tanısı: ' + CASE.dx + '. Öğrencinin bu tanıyı düşündürecek soruları sorup sormadığını da değerlendir.' : '') + '\n\n' + transcript +
       '\n\nÖğrenciye Türkçe, yapıcı ve kısa bir geri bildirim yaz. Şu başlıkları kullan:\n1. İyi yaptıkların (2-3 madde)\n2. Eksik kalan önemli sorular (özellikle ' + CASE.focus + ')\n3. Bu anamneze göre öncelikli ayırıcı tanılar (3 madde)\n4. Bir sonraki adım önerisi (1-2 cümle)\nMarkdown kalın yazı kullanma.';
     stream([{ role: 'user', content: prompt }], function (full) { box.textContent = full.replace(/\*\*/g, ''); }, { temperature: 0.3, num_ctx: 6144 })
       .catch(function () { box.textContent = 'Değerlendirme alınamadı. Ollama çalışıyor mu?'; })
@@ -361,9 +365,9 @@
     MODEL = ''; connect();
   });
 
-  $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(CASE.id)); reset(); });
+  $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(false)); reset(); });
 
-  showCase(pickCase()); reset(); connect();
+  showCase(pickCase(true)); reset(); connect();
 })();
 </script>
 </body>
