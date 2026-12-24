@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 /* AI-SAHA · iOS 27 / Apple HIG uyumlu tasarım dili
    İki katman: içerik (opak kartlar) ve işlev katmanı (yüzen cam: kenar çubuğu, sekme çubuğu, üst çubuk, yazma alanı).
    Cam yalnızca .material sınıfında; kartlarda cam yok. Açık/koyu görünüm sistem ayarını izler. */
@@ -37,7 +37,7 @@
   --mat-shadow:0 10px 36px rgba(0,40,70,.12);
   --bubble-pt:#E9E9EB;
   --r-card:22px;
-  --font:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   /* eski adlar (sayfa içi stiller için) */
   --blue:var(--accent);--blue-t:var(--accent-text);--blue-l:var(--accent-soft);
   --ink:var(--label);--mut:var(--label-2);--line:var(--sep);
@@ -443,7 +443,7 @@ a.mrow>svg{flex:none;color:var(--label-3)}
 
 /* ---------- ThreeZone arayüz dili (KTÜ renkleriyle) ----------
    Inter yazı, düz beyaz zemin + ince çizgili kartlar, yüzen cam alt menü, cam bildirim ve alttan kayan cam pencere. */
-body{color:#0a0a0a;font-feature-settings:"cv11","ss01"}
+body{color:#1d1d1f}
 body::before{content:none}
 h1,h2,.h-title{letter-spacing:-.02em}
 .card,.group{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
@@ -551,3 +551,20 @@ body{font-size:17px;letter-spacing:-.011em;line-height:1.47}
 .osce p{font-size:14px}
 @media (max-width:640px){.greet h1,.page-head h1{font-size:28px}.kurul h2{font-size:21px}.stat-value{font-size:36px}}
 .insight b{font-size:15px;line-height:1.33}.insight p{font-size:13px;line-height:1.38}.ai-head h2{font-size:21px;letter-spacing:-.015em}.ai-head p{font-size:14px}
+
+/* ---------- Tek yazı ailesi (apple.com gibi) ----------
+   iPhone/Mac: SF Pro · diğer cihazlar: Inter. Bebas Neue kaldırıldı: küçük boyutta okunaksızdı.
+   Üst etiketler büyük harf değil, cümle düzeninde; sayılar yarı kalın ve eşit genişlikte. */
+:root{--display:var(--font)}
+.eyebrow,.nav-sec,.stat-label,.kfacts dt,.date-chip span{font-family:var(--font);text-transform:none;letter-spacing:-.005em;line-height:1.3}
+.eyebrow{font-size:14px;font-weight:600;color:var(--teal)}
+.nav-sec{font-size:12px;font-weight:600;color:var(--label-2);padding:16px 12px 4px}
+.stat-label{font-size:14px;font-weight:500;color:var(--label-2)}
+.kfacts dt{font-size:12px;font-weight:400;color:var(--label-2);margin-bottom:2px}
+.date-chip span{font-size:11px;font-weight:600}
+.stat-value,.kprog-head b,.mrow time b,.date-chip b{font-family:var(--font);font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat-value{font-size:34px}
+.kprog-head b{font-size:19px}
+.mrow time b{font-size:17px}
+.date-chip b{font-size:18px}
+@media (max-width:640px){.stat-value{font-size:30px}}
