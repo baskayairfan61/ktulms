@@ -580,6 +580,11 @@
     document.body.appendChild(d);
     d.querySelector('.sheet-close').addEventListener('click', function () { d.close(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    // Aşağı sürükle → 110 px'i geçerse kapan, yoksa yerine dön (HIG sheets: kaydırarak kapatma)
+    var y0 = null, dy = 0;
+    d.addEventListener('pointerdown', function (e) { if (e.target.closest('button,a,input,textarea,select,label,.sheet-body')) return; y0 = e.clientY; dy = 0; d.style.transition = 'none'; d.setPointerCapture(e.pointerId); });
+    d.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = e.clientY - y0; d.style.transform = 'translateY(' + (dy > 0 ? dy : dy / 6) + 'px)'; });
+    d.addEventListener('pointerup', function () { if (y0 === null) return; y0 = null; d.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; if (dy > 110) d.close(); else d.style.transform = ''; });
     d.addEventListener('close', function () { d.remove(); if (opts.onClose) opts.onClose(); });
     d.showModal();
     return d;
