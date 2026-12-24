@@ -513,3 +513,41 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.28)}
 .stat-foot,.kprog-head span,.mrow div span,.li-body span{color:var(--label-2)}
 .greet p,.page-head p,.card-head p{font-size:.9375rem;color:var(--label-2)}
 @media (max-width:640px){.greet h1,.page-head h1{font-size:2.125rem}.kurul h2{font-size:1.75rem}.stat-value{font-size:3rem}}
+
+/* ---------- Yazı ölçeği: apple.com/tr (SF Pro ölçeği, Inter'e uyarlandı) ----------
+   Başlık 32 · kurul 24 · kart başlığı 21 · gövde 17 · liste 15 · ikincil 14 · dipnot 12 px.
+   Ağırlık: başlıklar 600, gövde 400. Bebas Neue yalnızca küçük üst etiket ve sayılarda. */
+body{font-size:17px;letter-spacing:-.011em;line-height:1.47}
+.greet h1,.page-head h1{font-size:32px;line-height:1.125;letter-spacing:-.022em}
+.greet p,.page-head p,.card-head p{font-size:14px;line-height:1.43}
+.kurul h2,.hero h2{font-size:24px;line-height:1.17;letter-spacing:-.017em}
+.card-head h2,.h-title,.sec-title{font-size:21px;line-height:1.19;letter-spacing:-.015em}
+.kurul-desc{font-size:15px;line-height:1.47}
+.eyebrow{font-size:13px;letter-spacing:.14em}
+.nav-sec{font-size:12px;letter-spacing:.14em;padding:14px 12px 4px}
+.stat-label{font-size:13px;letter-spacing:.1em}
+.kfacts dt{font-size:12px;letter-spacing:.12em}
+.kfacts dd{font-size:14px}
+.stat-value{font-size:40px}
+.stat-value small{font-size:14px}
+.stat-foot{font-size:12px}
+.kprog-head b{font-size:22px}
+.kprog-head span{font-size:14px}
+.mrow time b{font-size:20px}
+.mrow time span{font-size:12px}
+.mrow div b,.li-body b{font-size:15px}
+.mrow div span,.li-body span{font-size:13px}
+.date-chip b{font-size:20px}
+.date-chip span{font-size:11px}
+.nav{font-size:15px;min-height:40px}
+.brand-name{font-size:15px}
+.brand-sub{font-size:12px}
+.head-row a{font-size:14px}
+.search input{font-size:15px}
+.pill{font-size:12px}
+.btn-blue,.btn-line,.btn-dark{font-size:15px;font-weight:600;min-height:44px;padding:0 20px}
+.skill-head{font-size:15px}
+.osce h3{font-size:15px}
+.osce p{font-size:14px}
+@media (max-width:640px){.greet h1,.page-head h1{font-size:28px}.kurul h2{font-size:21px}.stat-value{font-size:36px}}
+.insight b{font-size:15px;line-height:1.33}.insight p{font-size:13px;line-height:1.38}.ai-head h2{font-size:21px;letter-spacing:-.015em}.ai-head p{font-size:14px}
