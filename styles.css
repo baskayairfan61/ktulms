@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
 /* AI-SAHA · iOS 27 / Apple HIG uyumlu tasarım dili
    İki katman: içerik (opak kartlar) ve işlev katmanı (yüzen cam: kenar çubuğu, sekme çubuğu, üst çubuk, yazma alanı).
    Cam yalnızca .material sınıfında; kartlarda cam yok. Açık/koyu görünüm sistem ayarını izler. */
@@ -486,3 +486,30 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.28)}
 :focus-visible:not([tabindex="-1"]){outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #0a0a0a;border-radius:6px}
 .sheet-grab,.sheet-head{touch-action:none}
 .skill-head .pct{white-space:nowrap;flex:none}.skill-head{gap:8px}.search input{text-overflow:ellipsis}
+
+/* ---------- Yazı hiyerarşisi (ThreeZone) ----------
+   1) Üst etiket: Bebas Neue, küçük, geniş aralık, BÜYÜK HARF (gri ya da turkuaz)
+   2) Başlıklar: Inter 600, sıkı harf aralığı
+   3) Sayılar ve tarihler: Bebas Neue, iri, sıkı satır
+   4) Açıklama: Inter 13–15 px, ikincil gri */
+:root{--display:"Bebas Neue",Impact,"Arial Narrow",sans-serif}
+.eyebrow,.nav-sec,.stat-label,.kfacts dt,.date-chip span{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1}
+.eyebrow{display:block;font-size:.9375rem;letter-spacing:.18em;color:var(--teal)}
+.nav-sec{font-size:.875rem;letter-spacing:.15em;color:var(--label-2);padding:16px 12px 6px}
+.stat-label{font-size:.9375rem;letter-spacing:.12em}
+.kfacts dt{font-size:.8125rem;letter-spacing:.15em;margin-bottom:4px}
+.greet h1,.page-head h1{font-size:2.5rem;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.kurul h2,.hero h2{font-size:2rem;line-height:1.12;font-weight:600;letter-spacing:-.025em}
+.card-head h2,.h-title,.sec-title{font-size:1.5rem;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.osce h3,.li-body b{font-weight:600;letter-spacing:-.01em}
+.stat-value,.kprog-head b,.mrow time b,.date-chip b{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:.9}
+.stat-value{font-size:3.5rem}
+.stat-value small{font-family:var(--font);font-size:.9375rem;letter-spacing:0;margin-left:2px}
+.kprog-head b{font-size:1.75rem}
+.mrow time{width:60px;gap:2px}
+.mrow time b{font-size:1.625rem}
+.date-chip b{font-size:1.5rem}
+.date-chip span{font-size:.75rem;letter-spacing:.1em}
+.stat-foot,.kprog-head span,.mrow div span,.li-body span{color:var(--label-2)}
+.greet p,.page-head p,.card-head p{font-size:.9375rem;color:var(--label-2)}
+@media (max-width:640px){.greet h1,.page-head h1{font-size:2.125rem}.kurul h2{font-size:1.75rem}.stat-value{font-size:3rem}}
