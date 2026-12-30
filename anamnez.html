@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 <style>
 .wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
 /* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
@@ -199,11 +199,11 @@
   </section>
 </div>
 
-<script src="config.js?v=22"></script>
-<script src="cases.js?v=22"></script>
-<script src="generator.js?v=22"></script>
-<script src="lms.js?v=22"></script>
-<script src="ucep.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="cases.js?v=23"></script>
+<script src="generator.js?v=23"></script>
+<script src="lms.js?v=23"></script>
+<script src="ucep.js?v=23"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -298,8 +298,17 @@
       if (!found) { setStatus('err', 'MedGemma yüklü değil'); return; }
       MODEL = found; PROXY = !!d.aisaha_proxy; setTts(!!d.tts);
       setStatus('ok', 'MedGemma bağlı · ' + MODEL);
-    }).catch(function () { setStatus('err', 'Ollama’ya bağlanılamadı'); });
+      clearTimeout(retryId);
+    }).catch(function () {
+      // Kayıtlı özel adres çalışmıyorsa varsayılan tünele dön
+      var def = window.AISAHA_API || 'http://localhost:11434';
+      if (API !== def) { API = def; localStorage.removeItem('aisaha-ollama'); connect(); return; }
+      setStatus('err', 'Ollama’ya bağlanılamadı · yeniden deneniyor');
+      clearTimeout(retryId); retryId = setTimeout(connect, 6000);
+    });
   }
+  var retryId;
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !MODEL) connect(); });
 
   function reset() {
     messages = [{ role: 'system', content: buildPrompt(CASE) }];
