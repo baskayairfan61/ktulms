@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 <style>
 .wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
 /* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
@@ -98,6 +98,20 @@
 .adv{font-size:.9375rem;color:var(--label-2)}
 .adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .adv input{border:0;background:var(--fill);color:var(--label);border-radius:12px;padding:0 12px;min-height:44px;font:inherit;font-size:1.0625rem}
+.face{position:relative;border-radius:20px;overflow:hidden;background:#E6F0F5}
+.face svg{display:block;width:100%;height:100%}
+.face .f-eyes,.face .f-iris,.face .f-head{transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
+.face .f-eyes{transition:transform .06s linear}
+.face-big{aspect-ratio:1/1;width:100%;max-height:300px}
+.face-tag{position:absolute;left:10px;bottom:10px;font-size:.8125rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.82);color:var(--label-2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.face-mini{display:none}
+@media (max-width:860px){
+  .face-big{display:none}
+  .face-mini{display:flex;align-items:center;gap:12px;position:sticky;top:calc(max(8px,env(safe-area-inset-top)) + 64px);z-index:5;margin:8px 12px 0;padding:8px;border-radius:20px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 24px -12px rgba(0,0,0,.25)}
+  .face-mini .face{width:84px;height:84px;flex:none;border-radius:16px}
+  .face-mini b{display:block;font-size:1.0625rem;font-weight:600}
+  .face-mini span{font-size:.875rem;color:var(--label-2)}
+}
 @media (max-width:860px){
   .patient,.side-r{max-width:none}
   .patient{gap:12px;padding:16px}
@@ -126,6 +140,7 @@
 
   <div class="cols">
     <aside class="patient card" aria-label="Hasta bilgileri">
+      <div class="face face-big" aria-hidden="true"><div id="face-a" style="width:100%;height:100%"></div><span class="face-tag" id="face-tag-a">Dinliyor</span></div>
       <div class="pt-top"><div class="pt-av" id="pt-av" aria-hidden="true">HD</div><div><b id="pt-name">Hasan Demir</b><span id="pt-info">58 yaş · Erkek · Acil servis</span></div></div>
       <div class="note"><strong>Triyaj notu:</strong> <span id="pt-triage">Göğüs ağrısı şikâyetiyle başvurdu.</span></div>
       <div class="kv" id="pt-vitals"></div>
@@ -149,6 +164,7 @@
         <button type="button" class="talk" id="talk" aria-pressed="false">Sesli görüşme</button>
         <span class="vs" id="voice-status"></span>
       </div>
+      <div class="face-mini" aria-hidden="true"><div class="face" id="face-b"></div><div><b id="face-name"></b><span id="face-tag-b">Dinliyor</span></div></div>
       <div class="log" id="log" aria-live="polite">
         <div class="msg sys">Hasta sedyede oturuyor, elini göğsüne bastırıyor. Görüşmeyi başlatmak için bir soru yaz.</div>
       </div>
@@ -199,11 +215,12 @@
   </section>
 </div>
 
-<script src="config.js?v=25"></script>
-<script src="cases.js?v=25"></script>
-<script src="generator.js?v=25"></script>
-<script src="lms.js?v=25"></script>
-<script src="ucep.js?v=25"></script>
+<script src="config.js?v=26"></script>
+<script src="cases.js?v=26"></script>
+<script src="generator.js?v=26"></script>
+<script src="lms.js?v=26"></script>
+<script src="ucep.js?v=26"></script>
+<script src="face.js?v=26"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -251,6 +268,8 @@
     CASE = c; localStorage.setItem('aisaha-last-case', c.id);
     document.getElementById('pt-av').textContent = c.initials;
     document.getElementById('pt-name').textContent = c.name;
+    document.getElementById('face-name').textContent = c.name;
+    if (window.FACE) FACE.build(c);
     document.getElementById('pt-info').textContent = c.info;
     document.getElementById('pt-triage').textContent = c.triage;
     document.getElementById('pt-vitals').innerHTML = c.vitals.map(function (v) {
@@ -381,6 +400,7 @@
     add('doc', 'Sen', text);
     var t = add('pt', CASE.name, '');
     t.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+    if (window.FACE) FACE.think(true);
     onTopic(text).then(function (ok) {
       if (!ok) { t.textContent = OFFTOPIC; return; }
       qCount++; $('q-count').textContent = qCount + ' soru';
@@ -388,6 +408,7 @@
       messages.push({ role: 'user', content: text });
       return answer(t);
     }).then(function () {
+      if (window.FACE) FACE.think(false);
       busy = false; sendBtn.disabled = false;
       var said = t.textContent;
       if (said && !/^\(/.test(said)) {
@@ -402,7 +423,12 @@
   function onTopic() { return Promise.resolve(true); } // konu kısıtlaması kaldırıldı: model her mesaja yanıt verir
 
   function answer(t) {
-    return stream(messages, function (full) { t.textContent = clean(full); log.scrollTop = log.scrollHeight; })
+    var first = true;
+    return stream(messages, function (full) {
+      if (first && window.FACE) { first = false; FACE.think(false); }
+      if (window.FACE && voiceSel.value === 'off') FACE.pulse();
+      t.textContent = clean(full); log.scrollTop = log.scrollHeight;
+    })
       .then(function (full) {
         var c = clean(full); t.textContent = c || '…';
         messages.push({ role: 'assistant', content: c });
@@ -497,11 +523,12 @@
   function stopSpeak() {
     if (window.speechSynthesis) speechSynthesis.cancel();
     try { player.pause(); } catch (e) {}
+    if (window.FACE) FACE.talk(false);
   }
   function speakDevice(text, done) {
     if (!window.speechSynthesis) { vstat('Bu tarayıcıda ses okuma yok.'); return done(); }
     var finished = false, started = false;
-    function end() { if (finished) return; finished = true; vstat(''); done(); }
+    function end() { if (finished) return; finished = true; if (window.FACE) FACE.talk(false); vstat(''); done(); }
     function go() {
       var v = trVoice();
       if (!v && speechSynthesis.getVoices().length) vstat('Cihazda Türkçe ses bulunamadı: Ayarlar › Metin okuma çıkışı › Google › Türkçe sesi indir.');
@@ -509,7 +536,8 @@
       utter.lang = 'tr-TR'; if (v) utter.voice = v;
       var female = /Kadın/.test(CASE.info), old = parseInt(CASE.info, 10) >= 60;
       utter.pitch = female ? 1.15 : 0.8; utter.rate = old ? 0.92 : 1; utter.volume = 1;
-      utter.onstart = function () { started = true; vstat('🔊 Hasta konuşuyor…'); };
+      utter.onstart = function () { started = true; if (window.FACE) FACE.talk(true); vstat('🔊 Hasta konuşuyor…'); };
+      utter.onboundary = function () { if (window.FACE) FACE.pulse(); };
       utter.onend = end;
       utter.onerror = function (e) { vstat('Ses çalınamadı (' + (e.error || 'hata') + '). Mesajdaki 🔊 Dinle tuşuna bas.'); end(); };
       speechSynthesis.resume();
@@ -533,8 +561,9 @@
       fetch(API + '/api/tts', { method: 'POST', headers: extraHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ text: text }) })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
         .then(function (b) {
-          player.onended = function () { vstat(''); done(); };
-          player.onerror = function () { vstat('Ses çalınamadı.'); done(); };
+          player.onplaying = function () { if (window.FACE) FACE.talk(true); };
+          player.onended = function () { if (window.FACE) FACE.talk(false); vstat(''); done(); };
+          player.onerror = function () { if (window.FACE) FACE.talk(false); vstat('Ses çalınamadı.'); done(); };
           player.src = URL.createObjectURL(b);
           vstat('🔊 Hasta konuşuyor…');
           return player.play();
@@ -596,6 +625,7 @@
 
   $('new-case').addEventListener('click', function () { if (busy) return; showCase(pickCase(false)); reset(); });
 
+  if (window.FACE) FACE.init(['face-a', 'face-b'], ['face-tag-a', 'face-tag-b']);
   showCase(pickCase(true)); reset(); connect();
 })();
 </script>
