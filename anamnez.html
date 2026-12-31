@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="styles.css?v=24">
 <style>
 .wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
 /* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
@@ -199,11 +199,11 @@
   </section>
 </div>
 
-<script src="config.js?v=23"></script>
-<script src="cases.js?v=23"></script>
-<script src="generator.js?v=23"></script>
-<script src="lms.js?v=23"></script>
-<script src="ucep.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="cases.js?v=24"></script>
+<script src="generator.js?v=24"></script>
+<script src="lms.js?v=24"></script>
+<script src="ucep.js?v=24"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -447,7 +447,7 @@
       .then(function () { busy = false; });
   }
 
-  $('form').addEventListener('submit', function (e) { e.preventDefault(); var v = q.value; q.value = ''; q.style.height = ''; ask(v); });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); if (window.__stopMic) window.__stopMic(); var v = q.value; q.value = ''; q.style.height = ''; ask(v); });
   q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } });
   q.addEventListener('input', function () { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 140) + 'px'; });
   $('chips').addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
@@ -553,14 +553,15 @@
   function listen() {
     if (!SR || listening || busy) return;
     stopSpeak();
-    rec = new SR(); rec.lang = 'tr-TR'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    var finalText = '';
+    rec = new SR(); rec.lang = 'tr-TR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    var base = q.value.trim(), finalText = '';
     rec.onresult = function (e) {
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
       }
-      q.value = (finalText + interim).trim();
+      q.value = ((base ? base + ' ' : '') + finalText + interim).trim();
+      q.dispatchEvent(new Event('input'));
     };
     rec.onerror = function (e) {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { vstat('Mikrofon izni verilmedi.'); setTalk(false); }
@@ -568,13 +569,14 @@
     };
     rec.onend = function () {
       listening = false; micBtn.classList.remove('on'); rec = null;
-      var t = (finalText || q.value).trim();
-      if (t) { vstat(''); q.value = ''; ask(t); }
-      else if (talkMode) { vstat('Dinleme durdu. Konuşmak için mikrofon tuşuna bas.'); setTalk(false); }
+      // Otomatik gönderme yok: metin kutuda kalır, öğrenci kontrol edip gönder tuşuna basar
+      if (q.value.trim()) { vstat('Metni kontrol et, göndermek için gönder tuşuna bas.'); q.focus(); }
+      else vstat('Ses duyulmadı. Konuşmak için mikrofon tuşuna bas.');
     };
-    try { rec.start(); listening = true; micBtn.classList.add('on'); vstat('Dinliyorum… konuş'); } catch (e) { listening = false; }
+    try { rec.start(); listening = true; micBtn.classList.add('on'); vstat('Dinliyorum… bitirince mikrofon tuşuna tekrar bas.'); } catch (e) { listening = false; }
   }
   function stopListen() { if (rec) { try { rec.stop(); } catch (e) {} } }
+  window.__stopMic = function () { if (rec) { rec.onresult = null; rec.onend = function () { listening = false; micBtn.classList.remove('on'); rec = null; vstat(''); }; try { rec.stop(); } catch (e) {} } };
   function setTalk(on) {
     talkMode = on; talkBtn.classList.toggle('on', on); talkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     talkBtn.textContent = on ? 'Sesli görüşmeyi bitir' : 'Sesli görüşme';
