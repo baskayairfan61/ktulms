@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 <style>
 .wrap{max-width:1440px;margin:0 auto;padding:0 16px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:16px}
 /* Gezinme çubuğu: yüzen cam (işlev katmanı), geri tuşu önde */
@@ -145,6 +145,28 @@
       <div class="note"><strong>Triyaj notu:</strong> <span id="pt-triage">Göğüs ağrısı şikâyetiyle başvurdu.</span></div>
       <div class="kv" id="pt-vitals"></div>
       <button class="btn-line" id="new-case" type="button">Yeni hasta getir</button>
+      <div class="btn-row">
+        <button class="btn-blue" id="finish" type="button">Anamnezi bitir</button>
+        <button class="btn-line" id="reset" type="button">Yeniden başla</button>
+      </div>
+      <div class="setup" id="setup">
+        <b>Model bağlantısı yok.</b> Bu sayfa MedGemma’yı senin bilgisayarında çalışan Ollama üzerinden kullanır:
+        <ol>
+          <li>Ollama’yı kur: ollama.com</li>
+          <li>Terminalde: <code>ollama pull medgemma</code></li>
+          <li>Site internetten açılıyorsa Ollama’ya izin ver: <code>OLLAMA_ORIGINS</code> ortam değişkenine bu sitenin adresini ekle ve Ollama’yı yeniden başlat.</li>
+        </ol>
+        <button class="btn-line" id="retry" type="button">Tekrar dene</button>
+      </div>
+      <details class="adv">
+        <summary>Model sunucusu</summary>
+        <form id="api-form" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <label for="api-url">Sunucu adresi</label>
+          <input id="api-url" type="url" inputmode="url" autocomplete="off" spellcheck="false">
+          <button class="btn-line" type="submit">Kaydet ve bağlan</button>
+        </form>
+      </details>
+      <div hidden><span id="cov"></span><i id="cov-bar"></i><ul class="check" id="check"></ul></div>
       <div class="note task"><strong>Görevin:</strong> Hastadan ayrıntılı bir anamnez al. Soruları kendin yaz; hasta yalnızca sorduğun şeyi yanıtlar. Bitirince “Anamnezi bitir”e bas, geri bildirim al.</div>
       <p class="disc">Hasta yanıtlarını Google’ın açık tıbbi modeli MedGemma üretir; model senin bilgisayarında (Ollama) çalışır. Eğitim amaçlıdır, klinik karar için kullanılamaz.</p>
     </aside>
@@ -180,47 +202,21 @@
       </form>
     </section>
 
-    <aside class="side-r card" aria-label="Anamnez kontrol listesi">
-      <div class="card-head"><h2>Anamnez kontrol listesi</h2><p>Sorduğun başlıklar otomatik işaretlenir</p></div>
-      <div class="prog"><span id="cov">%0</span><div class="bar"><i id="cov-bar" style="width:0%"></i></div></div>
-      <ul class="check" id="check"></ul>
-      <div class="btn-row">
-        <button class="btn-blue" id="finish" type="button">Anamnezi bitir</button>
-        <button class="btn-line" id="reset" type="button">Yeniden başla</button>
-      </div>
-      <div class="setup" id="setup">
-        <b>Model bağlantısı yok.</b> Bu sayfa MedGemma’yı senin bilgisayarında çalışan Ollama üzerinden kullanır:
-        <ol>
-          <li>Ollama’yı kur: ollama.com</li>
-          <li>Terminalde: <code>ollama pull medgemma</code></li>
-          <li>Site internetten açılıyorsa Ollama’ya izin ver: <code>OLLAMA_ORIGINS</code> ortam değişkenine bu sitenin adresini ekle ve Ollama’yı yeniden başlat.</li>
-        </ol>
-        <button class="btn-line" id="retry" type="button">Tekrar dene</button>
-      </div>
-      <details class="adv">
-        <summary>Model sunucusu</summary>
-        <form id="api-form" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
-          <label for="api-url">Sunucu adresi</label>
-          <input id="api-url" type="url" inputmode="url" autocomplete="off" spellcheck="false">
-          <button class="btn-line" type="submit">Kaydet ve bağlan</button>
-        </form>
-      </details>
-    </aside>
   </div>
 
   <section class="feedback card" id="feedback" aria-live="polite">
-    <div class="card-head"><h2>Geri bildirim</h2><p>Kontrol listesi kapsamı ve MedGemma’nın değerlendirmesi</p></div>
+    <div class="card-head"><h2>Geri bildirim</h2><p>Sorduğun başlıklar ve MedGemma’nın değerlendirmesi</p></div>
     <div id="fb-missing" class="note"></div>
     <div class="fb-text" id="fb-text"></div>
   </section>
 </div>
 
-<script src="config.js?v=26"></script>
-<script src="cases.js?v=26"></script>
-<script src="generator.js?v=26"></script>
-<script src="lms.js?v=26"></script>
-<script src="ucep.js?v=26"></script>
-<script src="face.js?v=26"></script>
+<script src="config.js?v=27"></script>
+<script src="cases.js?v=27"></script>
+<script src="generator.js?v=27"></script>
+<script src="lms.js?v=27"></script>
+<script src="ucep.js?v=27"></script>
+<script src="face.js?v=27"></script>
 <script>
 (function () {
   // Model sunucusu: ?api=... adresi > kayıtlı adres > config.js > bu bilgisayar
@@ -394,7 +390,7 @@
 
   function ask(text) {
     if (busy || !text.trim()) return;
-    if (!MODEL) { connect(); add('sys', '', 'Model bağlı değil. Sağdaki kurulum adımlarına bak.'); return; }
+    if (!MODEL) { connect(); add('sys', '', 'Model bağlı değil. Hasta kartındaki kurulum adımlarına bak.'); return; }
     busy = true; sendBtn.disabled = true; $('chips').style.display = 'none';
     if (!startAt) { startAt = Date.now(); timerId = setInterval(tick, 1000); }
     add('doc', 'Sen', text);
@@ -452,7 +448,7 @@
     if (busy) return;
     var missing = ITEMS.filter(function (it) { return !asked[it[0]]; }).map(function (it) { return it[1]; });
     var p = Math.round((ITEMS.length - missing.length) / ITEMS.length * 100);
-    $('fb-missing').innerHTML = '<strong>Kontrol listesi kapsamı: %' + p + '</strong> (' + qCount + ' soru, ' + $('timer').textContent + ')' +
+    $('fb-missing').innerHTML = '<strong>Anamnez kapsamı: %' + p + '</strong> (' + qCount + ' soru, ' + $('timer').textContent + ')' +
       (missing.length ? '<br>Sorulmayan başlıklar: ' + missing.join(', ') : '<br>Tüm başlıkları sordun.') +
       (CASE.dx ? '<br><strong>Vakanın gerçek tanısı:</strong> ' + CASE.dx : '') + ucepLine();
     $('feedback').classList.add('show');
